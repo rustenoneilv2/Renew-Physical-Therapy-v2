@@ -94,7 +94,9 @@ server/
 
 - **Teal**: `#3CAE85` (primary actions)
 - **Orange**: `#C65200` (accents, completion states)
-- **Navy**: `#0D1B3A` (backgrounds)
+- **Light Grey**: `#F5F7FA` (background root)
+- **White**: `#FFFFFF` (card backgrounds, main content)
+- **Navy**: `#1A1A2E` (text color)
 
 ## Running the App
 
@@ -154,10 +156,11 @@ server/
 
 ## User Preferences
 
-- Dark theme (navy background)
+- Light theme (white/light grey background)
 - iOS 26 liquid glass design aesthetic
 - Feather icons for consistency
 - Haptic feedback on interactions
+- Clinic branding: "Renew Physical Therapy & Pilates" logo displayed throughout
 
 ## Recent Changes
 
