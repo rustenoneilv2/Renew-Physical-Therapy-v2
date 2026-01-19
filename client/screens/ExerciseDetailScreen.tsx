@@ -1,8 +1,9 @@
 import React, { useMemo, useState, useRef } from "react";
-import { View, ScrollView, StyleSheet, Pressable, Dimensions } from "react-native";
+import { View, ScrollView, StyleSheet, Pressable, Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { useRoute, RouteProp } from "@react-navigation/native";
+import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Video, ResizeMode, AVPlaybackStatus } from "expo-av";
@@ -14,6 +15,8 @@ import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/cons
 import { exercises, categories } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
+type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
 type ExerciseDetailRouteProp = RouteProp<RootStackParamList, "ExerciseDetail">;
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -22,11 +25,17 @@ export default function ExerciseDetailScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const { theme } = useTheme();
+  const navigation = useNavigation<NavigationProp>();
   const route = useRoute<ExerciseDetailRouteProp>();
   const videoRef = useRef<Video>(null);
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [showVideo, setShowVideo] = useState(false);
+  const [showDosageModal, setShowDosageModal] = useState(false);
+  const [sets, setSets] = useState("3");
+  const [reps, setReps] = useState("10");
+  const [holdSeconds, setHoldSeconds] = useState("");
+  const [useHold, setUseHold] = useState(false);
 
   const { exerciseId } = route.params;
 
@@ -69,7 +78,30 @@ export default function ExerciseDetailScreen() {
   };
 
   const handleAddToPlan = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setShowDosageModal(true);
+  };
+
+  const handleConfirmAdd = () => {
+    if (!exercise) return;
+
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setShowDosageModal(false);
+
+    const newItem = {
+      exerciseId: exercise.id,
+      exerciseTitle: exercise.title,
+      sets: parseInt(sets) || 3,
+      reps: useHold ? null : (parseInt(reps) || 10),
+      holdSeconds: useHold ? (parseInt(holdSeconds) || 30) : null,
+      restSeconds: 30,
+      notes: null,
+    };
+
+    navigation.navigate("CreatePlaylist", {
+      playlistName: "",
+      items: [newItem],
+    });
   };
 
   if (!exercise) {
@@ -274,10 +306,79 @@ export default function ExerciseDetailScreen() {
           },
         ]}
       >
-        <Button onPress={handleAddToPlan}>
-          Add to My Plan
+        <Button onPress={handleAddToPlan} testID="button-add-to-playlist">
+          Add to Playlist
         </Button>
       </View>
+
+      {/* Dosage Modal */}
+      <Modal
+        visible={showDosageModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowDosageModal(false)}
+      >
+        <KeyboardAvoidingView
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.modalOverlay}
+        >
+          <View style={[styles.modalContent, { backgroundColor: theme.background }]}>
+            <View style={styles.modalHeader}>
+              <ThemedText type="h3">Set Dosage</ThemedText>
+              <Pressable onPress={() => setShowDosageModal(false)}>
+                <Feather name="x" size={24} color={theme.textSecondary} />
+              </Pressable>
+            </View>
+
+            <ThemedText type="body" style={{ color: theme.textSecondary, marginBottom: Spacing.lg }}>
+              {exercise?.title}
+            </ThemedText>
+
+            <View style={styles.dosageRow}>
+              <View style={styles.dosageField}>
+                <ThemedText type="small" style={{ color: theme.textSecondary, marginBottom: Spacing.xs }}>
+                  Sets
+                </ThemedText>
+                <TextInput
+                  style={[styles.dosageInput, { backgroundColor: theme.backgroundSecondary, color: theme.text }]}
+                  value={sets}
+                  onChangeText={setSets}
+                  keyboardType="number-pad"
+                  placeholder="3"
+                  placeholderTextColor={theme.textMuted}
+                />
+              </View>
+              
+              <Pressable
+                style={[styles.toggleButton, useHold && styles.toggleActive]}
+                onPress={() => setUseHold(!useHold)}
+              >
+                <ThemedText type="small" style={{ color: useHold ? "white" : theme.textSecondary }}>
+                  {useHold ? "Hold" : "Reps"}
+                </ThemedText>
+              </Pressable>
+
+              <View style={styles.dosageField}>
+                <ThemedText type="small" style={{ color: theme.textSecondary, marginBottom: Spacing.xs }}>
+                  {useHold ? "Seconds" : "Reps"}
+                </ThemedText>
+                <TextInput
+                  style={[styles.dosageInput, { backgroundColor: theme.backgroundSecondary, color: theme.text }]}
+                  value={useHold ? holdSeconds : reps}
+                  onChangeText={useHold ? setHoldSeconds : setReps}
+                  keyboardType="number-pad"
+                  placeholder={useHold ? "30" : "10"}
+                  placeholderTextColor={theme.textMuted}
+                />
+              </View>
+            </View>
+
+            <Button onPress={handleConfirmAdd} style={{ marginTop: Spacing.xl }}>
+              Create New Playlist
+            </Button>
+          </View>
+        </KeyboardAvoidingView>
+      </Modal>
     </View>
   );
 }
@@ -426,5 +527,47 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.lg,
     borderTopWidth: 1,
     borderTopColor: "rgba(255, 255, 255, 0.06)",
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: "flex-end",
+    backgroundColor: "rgba(0,0,0,0.5)",
+  },
+  modalContent: {
+    borderTopLeftRadius: BorderRadius.lg,
+    borderTopRightRadius: BorderRadius.lg,
+    padding: Spacing.xl,
+    paddingBottom: 40,
+  },
+  modalHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.md,
+  },
+  dosageRow: {
+    flexDirection: "row",
+    alignItems: "flex-end",
+    gap: Spacing.md,
+  },
+  dosageField: {
+    flex: 1,
+  },
+  dosageInput: {
+    height: 48,
+    borderRadius: BorderRadius.button,
+    paddingHorizontal: Spacing.md,
+    fontSize: 18,
+    textAlign: "center",
+  },
+  toggleButton: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.button,
+    backgroundColor: "rgba(255,255,255,0.1)",
+    marginBottom: 4,
+  },
+  toggleActive: {
+    backgroundColor: BrandColors.teal,
   },
 });
