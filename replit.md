@@ -129,6 +129,11 @@ server/
 - `POST /api/documents/upload` - Upload document
 - `GET /api/documents` - List documents
 
+### Plans
+- `GET /api/plans/today` - Get user's active plan for today
+- `GET /api/plans/:id` - Get specific plan with items and progress
+- `POST /api/plans/:planId/items/:itemId/complete` - Mark exercise complete with painScore and rpe
+
 ### Payments
 - `GET /api/copays` - List pending copays
 - `POST /api/payments/intent` - Create payment intent
@@ -142,9 +147,14 @@ server/
 
 ## Recent Changes
 
+- **Plans/Playlists Feature** (Complete)
+  - Backend: PlanTemplate, Plan, PlanItem, Completion data models
+  - API endpoints for fetching today's plan, plan details, and completion tracking
+  - Pain score (0-10) and RPE (1-10) recording on completion
+  - Progress tracking with percentage and item counts
+  - Demo data: "Lower Back Recovery Program" with 3 exercises
 - Initial MVP implementation with full authentication flow
 - Exercise library with category browsing and search
-- Today's plan with completion tracking
 - Two-way messaging system
 - Document upload functionality
 - Copay payment UI (Stripe integration stub)

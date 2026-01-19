@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
-import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +17,7 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { EmptyState } from "@/components/EmptyState";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, BrandColors, GradientPresets } from "@/constants/theme";
+import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -65,16 +64,14 @@ interface PlanData {
 export default function PlanScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const tabBarHeight = useBottomTabBarHeight();
   const { theme } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProps>();
 
-  const { planId } = route.params || {};
+  const planId = route.params?.planId;
 
   const { data: plan, isLoading, refetch, isRefetching } = useQuery<PlanData>({
     queryKey: planId ? ["/api/plans", planId] : ["/api/plans/today"],
-    enabled: true,
   });
 
   const getDosageText = (item: PlanItemWithExercise) => {
@@ -143,7 +140,7 @@ export default function PlanScreen() {
         styles.content,
         {
           paddingTop: headerHeight + Spacing.lg,
-          paddingBottom: tabBarHeight + Spacing["3xl"],
+          paddingBottom: insets.bottom + Spacing["3xl"],
         },
       ]}
       scrollIndicatorInsets={{ bottom: insets.bottom }}
@@ -212,7 +209,7 @@ export default function PlanScreen() {
           >
             <View style={styles.itemContent}>
               <LinearGradient
-                colors={GradientPresets.thumbnailCard[index % GradientPresets.thumbnailCard.length]}
+                colors={PlaceholderGradients[index % PlaceholderGradients.length] as [string, string, ...string[]]}
                 style={styles.itemThumbnail}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}

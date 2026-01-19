@@ -19,7 +19,7 @@ import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { apiRequest } from "@/lib/query-client";
-import { Spacing, BorderRadius, BrandColors, GradientPresets } from "@/constants/theme";
+import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -142,7 +142,7 @@ export default function PlanItemDetailScreen() {
         showsVerticalScrollIndicator={false}
       >
         <LinearGradient
-          colors={GradientPresets.thumbnailCard[planItem.order % GradientPresets.thumbnailCard.length]}
+          colors={PlaceholderGradients[planItem.order % PlaceholderGradients.length] as [string, string, ...string[]]}
           style={styles.thumbnail}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}

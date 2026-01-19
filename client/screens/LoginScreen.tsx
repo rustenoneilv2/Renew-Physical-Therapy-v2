@@ -133,10 +133,11 @@ export default function LoginScreen({ navigation }: Props) {
               </View>
               <Input
                 label="Login Token"
-                placeholder="demo123"
+                placeholder="Enter your token"
                 value={token}
                 onChangeText={setToken}
                 autoCapitalize="none"
+                testID="input-token"
               />
               <Button onPress={handleVerifyToken} loading={isLoading}>
                 Sign In

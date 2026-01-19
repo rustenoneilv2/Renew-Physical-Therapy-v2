@@ -795,14 +795,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(404).json({ error: "Plan not found" });
     }
 
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+
     const items = Array.from(storage.planItems.values())
       .filter((item) => item.planId === plan.id)
       .sort((a, b) => a.order - b.order)
       .map((item) => {
         const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
         const itemCompletions = storage.completions.filter((c) => c.planItemId === item.id);
-        const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
         const todayCompletions = itemCompletions.filter(
           (c) => new Date(c.completedAt) >= todayStart
         );
@@ -815,7 +816,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         };
       });
 
-    res.json({ ...plan, items });
+    const completedCount = items.filter((i) => i.completedToday).length;
+
+    res.json({
+      ...plan,
+      items,
+      progress: {
+        completed: completedCount,
+        total: items.length,
+        percentage: items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0,
+      },
+    });
   });
 
   // Complete a plan item (patient)
