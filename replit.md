@@ -116,9 +116,14 @@ server/
 - `GET /api/me` - Get current user
 
 ### Exercises
-- `GET /api/categories` - List categories
+- `GET /api/categories` - List categories (body regions)
+- `POST /api/categories` - Create category
+- `PUT /api/categories/:id` - Update category
 - `GET /api/exercises?category=&q=` - Search exercises
 - `GET /api/exercises/:id` - Get exercise details
+- `POST /api/exercises` - Create exercise (with video URL, thumbnail, cues, tags)
+- `PUT /api/exercises/:id` - Update exercise
+- `DELETE /api/exercises/:id` - Delete exercise
 
 ### Messaging
 - `GET /api/threads` - List message threads
@@ -156,6 +161,16 @@ server/
 
 ## Recent Changes
 
+- **Alo Moves UI Redesign & Full Admin CMS** (Complete - Jan 2026)
+  - Library: Hero carousel with featured exercises
+  - Library: Body part chip filters (Neck, Shoulders, Back, Hips, Knees, Ankles, Wrists, Core)
+  - Library: Horizontal rails for recently added exercises
+  - Library: 2-column thumbnail grid with premium dark styling
+  - Admin: Full CMS portal at /admin with exercise CRUD, category management
+  - Admin: Create/edit/delete exercises with video URLs, thumbnails, cues, tags
+  - Admin: Create/edit categories (body regions) with automatic exercise counts
+  - Admin: Program builder with patient assignment
+  - Backend: POST/PUT/DELETE endpoints for exercises and categories
 - **Three-Way Playlist Creation** (Complete - Jan 2026)
   - Mobile: CreatePlaylistScreen for naming and exercise selection
   - Mobile: SelectExerciseScreen for browsing and adding exercises
