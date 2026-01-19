@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { View, FlatList, StyleSheet, TextInput, Dimensions, ScrollView } from "react-native";
+import { View, FlatList, StyleSheet, TextInput, Dimensions, ScrollView, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
@@ -13,6 +13,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import { exercises, categories, type Exercise } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+const textLogoImage = require("../assets/images/text-logo.png");
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -121,13 +123,20 @@ export default function SearchScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
-      {/* Search Bar */}
       <View
         style={[
-          styles.searchContainer,
+          styles.headerSection,
           { paddingTop: insets.top + Spacing.lg },
         ]}
       >
+        <View style={styles.logoContainer}>
+          <Image 
+            source={textLogoImage}
+            style={styles.textLogo}
+            resizeMode="contain"
+          />
+        </View>
+        
         <View
           style={[
             styles.searchInputContainer,
@@ -155,7 +164,6 @@ export default function SearchScreen() {
         </View>
       </View>
 
-      {/* Filter Chips */}
       <View style={styles.filterContainer}>
         <ScrollView
           horizontal
@@ -173,7 +181,6 @@ export default function SearchScreen() {
         </ScrollView>
       </View>
 
-      {/* Results */}
       <FlatList
         data={query.trim() || selectedFilter ? filteredExercises : []}
         keyExtractor={(item) => item.id}
@@ -206,9 +213,17 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  searchContainer: {
+  headerSection: {
     paddingHorizontal: Spacing.screenPadding,
     paddingBottom: Spacing.md,
+  },
+  logoContainer: {
+    alignItems: "center",
+    marginBottom: Spacing.xl,
+  },
+  textLogo: {
+    width: 180,
+    height: 40,
   },
   searchInputContainer: {
     flexDirection: "row",
@@ -225,7 +240,7 @@ const styles = StyleSheet.create({
   filterContainer: {
     paddingBottom: Spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: "rgba(255, 255, 255, 0.06)",
+    borderBottomColor: "rgba(0, 0, 0, 0.06)",
   },
   filterScroll: {
     paddingHorizontal: Spacing.screenPadding,
@@ -260,7 +275,7 @@ const styles = StyleSheet.create({
     width: 100,
     height: 100,
     borderRadius: 50,
-    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    backgroundColor: "rgba(0, 0, 0, 0.04)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: Spacing["2xl"],

@@ -9,14 +9,14 @@ interface UseScreenOptionsParams {
 }
 
 export function useScreenOptions({
-  transparent = true,
+  transparent = false,
 }: UseScreenOptionsParams = {}): NativeStackNavigationOptions {
   const { theme } = useTheme();
 
   return {
     headerTitleAlign: "center",
     headerTransparent: transparent,
-    headerBlurEffect: "light",
+    headerBlurEffect: transparent ? "light" : undefined,
     headerTintColor: "#1A1A2E",
     headerTitleStyle: {
       fontWeight: "600",
@@ -24,11 +24,7 @@ export function useScreenOptions({
       color: "#1A1A2E",
     },
     headerStyle: {
-      backgroundColor: Platform.select({
-        ios: undefined,
-        android: "#FFFFFF",
-        web: "#FFFFFF",
-      }),
+      backgroundColor: "#FFFFFF",
     },
     gestureEnabled: true,
     gestureDirection: "horizontal",

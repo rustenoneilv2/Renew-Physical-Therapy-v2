@@ -3,6 +3,7 @@ import { View, StyleSheet, Alert, Platform, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation } from "@react-navigation/native";
+import { Feather } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as Haptics from "expo-haptics";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
@@ -12,15 +13,22 @@ import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 
+interface TimeSlot {
+  date: Date;
+  time: string;
+}
+
 export default function RequestAppointmentScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const { theme } = useTheme();
   const navigation = useNavigation();
 
-  const [date, setDate] = useState(new Date());
+  const [slots, setSlots] = useState<TimeSlot[]>([
+    { date: new Date(), time: "Morning" },
+  ]);
+  const [activeSlotIndex, setActiveSlotIndex] = useState<number | null>(null);
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [timePreference, setTimePreference] = useState("Morning");
   const [reason, setReason] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -28,11 +36,36 @@ export default function RequestAppointmentScreen() {
 
   const formatDate = (d: Date) => {
     return d.toLocaleDateString("en-US", {
-      weekday: "long",
-      year: "numeric",
-      month: "long",
+      weekday: "short",
+      month: "short",
       day: "numeric",
     });
+  };
+
+  const addSlot = () => {
+    if (slots.length < 3) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setSlots([...slots, { date: new Date(), time: "Morning" }]);
+    }
+  };
+
+  const removeSlot = (index: number) => {
+    if (slots.length > 1) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      setSlots(slots.filter((_, i) => i !== index));
+    }
+  };
+
+  const updateSlotDate = (index: number, date: Date) => {
+    const newSlots = [...slots];
+    newSlots[index].date = date;
+    setSlots(newSlots);
+  };
+
+  const updateSlotTime = (index: number, time: string) => {
+    const newSlots = [...slots];
+    newSlots[index].time = time;
+    setSlots(newSlots);
   };
 
   const handleSubmit = async () => {
@@ -48,7 +81,7 @@ export default function RequestAppointmentScreen() {
     
     Alert.alert(
       "Request Submitted",
-      "Your appointment request has been sent to the clinic. They will contact you soon.",
+      `Your appointment request with ${slots.length} preferred time slot${slots.length > 1 ? "s" : ""} has been sent to the clinic. They will contact you soon.`,
       [{ text: "OK", onPress: () => navigation.goBack() }]
     );
     
@@ -67,68 +100,135 @@ export default function RequestAppointmentScreen() {
       ]}
       scrollIndicatorInsets={{ bottom: insets.bottom }}
     >
-      <View style={styles.section}>
-        <ThemedText type="small" style={[styles.label, { color: theme.textSecondary }]}>
-          Preferred Date
+      <View style={[styles.infoCard, { backgroundColor: theme.backgroundSecondary }]}>
+        <Feather name="info" size={18} color={BrandColors.teal} />
+        <ThemedText type="small" style={{ color: theme.textSecondary, flex: 1, marginLeft: Spacing.md }}>
+          Submit up to 3 preferred date and time slots. We'll do our best to accommodate your first choice.
         </ThemedText>
-        <Pressable
-          onPress={() => setShowDatePicker(true)}
-          style={[styles.dateButton, { backgroundColor: theme.backgroundDefault }]}
-        >
-          <ThemedText type="body">{formatDate(date)}</ThemedText>
-        </Pressable>
-        {(showDatePicker || Platform.OS === "ios") && (
-          <DateTimePicker
-            value={date}
-            mode="date"
-            display={Platform.OS === "ios" ? "spinner" : "default"}
-            minimumDate={new Date()}
-            onChange={(event, selectedDate) => {
-              setShowDatePicker(Platform.OS === "ios");
-              if (selectedDate) {
-                setDate(selectedDate);
-              }
-            }}
-            style={styles.datePicker}
-            themeVariant="dark"
-          />
-        )}
       </View>
 
       <View style={styles.section}>
-        <ThemedText type="small" style={[styles.label, { color: theme.textSecondary }]}>
-          Preferred Time
+        <ThemedText type="h3" style={styles.sectionTitle}>
+          Preferred Time Slots
         </ThemedText>
-        <View style={styles.timeOptions}>
-          {timeOptions.map((option) => (
+        
+        {slots.map((slot, index) => (
+          <View 
+            key={index} 
+            style={[styles.slotCard, { backgroundColor: theme.backgroundDefault }]}
+          >
+            <View style={styles.slotHeader}>
+              <View style={[styles.slotBadge, { backgroundColor: BrandColors.teal }]}>
+                <ThemedText type="caption" style={{ color: "#FFFFFF", fontWeight: "600" }}>
+                  Option {index + 1}
+                </ThemedText>
+              </View>
+              {slots.length > 1 ? (
+                <Pressable 
+                  onPress={() => removeSlot(index)}
+                  hitSlop={8}
+                >
+                  <Feather name="x" size={20} color={theme.textMuted} />
+                </Pressable>
+              ) : null}
+            </View>
+
+            <ThemedText type="small" style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+              Date
+            </ThemedText>
             <Pressable
-              key={option}
               onPress={() => {
-                Haptics.selectionAsync();
-                setTimePreference(option);
+                setActiveSlotIndex(index);
+                setShowDatePicker(true);
               }}
-              style={[
-                styles.timeOption,
-                {
-                  backgroundColor:
-                    timePreference === option
-                      ? BrandColors.teal
-                      : theme.backgroundDefault,
-                },
-              ]}
+              style={[styles.dateButton, { backgroundColor: theme.backgroundSecondary }]}
             >
-              <ThemedText
-                type="small"
-                style={{
-                  color: timePreference === option ? "#FFFFFF" : theme.text,
-                }}
-              >
-                {option}
+              <Feather name="calendar" size={18} color={BrandColors.teal} />
+              <ThemedText type="body" style={{ marginLeft: Spacing.md }}>
+                {formatDate(slot.date)}
               </ThemedText>
             </Pressable>
-          ))}
-        </View>
+
+            {Platform.OS === "ios" && activeSlotIndex === index && showDatePicker ? (
+              <DateTimePicker
+                value={slot.date}
+                mode="date"
+                display="spinner"
+                minimumDate={new Date()}
+                onChange={(event, selectedDate) => {
+                  if (selectedDate) {
+                    updateSlotDate(index, selectedDate);
+                  }
+                }}
+                style={styles.datePicker}
+                themeVariant="light"
+              />
+            ) : null}
+
+            <ThemedText type="small" style={[styles.fieldLabel, { color: theme.textSecondary, marginTop: Spacing.lg }]}>
+              Preferred Time
+            </ThemedText>
+            <View style={styles.timeOptions}>
+              {timeOptions.map((option) => (
+                <Pressable
+                  key={option}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    updateSlotTime(index, option);
+                  }}
+                  style={[
+                    styles.timeOption,
+                    {
+                      backgroundColor:
+                        slot.time === option
+                          ? BrandColors.teal
+                          : theme.backgroundSecondary,
+                    },
+                  ]}
+                >
+                  <ThemedText
+                    type="small"
+                    style={{
+                      color: slot.time === option ? "#FFFFFF" : theme.text,
+                    }}
+                  >
+                    {option}
+                  </ThemedText>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ))}
+
+        {slots.length < 3 ? (
+          <Pressable
+            onPress={addSlot}
+            style={[styles.addSlotButton, { borderColor: BrandColors.teal }]}
+          >
+            <Feather name="plus" size={18} color={BrandColors.teal} />
+            <ThemedText type="body" style={{ color: BrandColors.teal, marginLeft: Spacing.sm }}>
+              Add Another Time Slot
+            </ThemedText>
+          </Pressable>
+        ) : null}
       </View>
+
+      {Platform.OS !== "ios" && showDatePicker && activeSlotIndex !== null ? (
+        <DateTimePicker
+          value={slots[activeSlotIndex].date}
+          mode="date"
+          display="default"
+          minimumDate={new Date()}
+          onChange={(event, selectedDate) => {
+            setShowDatePicker(false);
+            if (selectedDate && activeSlotIndex !== null) {
+              updateSlotDate(activeSlotIndex, selectedDate);
+            }
+            setActiveSlotIndex(null);
+          }}
+          themeVariant="light"
+        />
+      ) : null}
 
       <View style={styles.section}>
         <Input
@@ -157,15 +257,44 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Spacing.lg,
   },
+  infoCard: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    marginBottom: Spacing.xl,
+  },
   section: {
     marginBottom: Spacing.xl,
   },
-  label: {
+  sectionTitle: {
+    marginBottom: Spacing.lg,
+  },
+  slotCard: {
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.card,
+    marginBottom: Spacing.md,
+  },
+  slotHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: Spacing.lg,
+  },
+  slotBadge: {
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.xs,
+  },
+  fieldLabel: {
     marginBottom: Spacing.sm,
     textTransform: "uppercase",
-    letterSpacing: 1,
+    letterSpacing: 0.5,
+    fontSize: 11,
   },
   dateButton: {
+    flexDirection: "row",
+    alignItems: "center",
     padding: Spacing.lg,
     borderRadius: BorderRadius.sm,
   },
@@ -181,6 +310,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.md,
     borderRadius: BorderRadius.sm,
+  },
+  addSlotButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.card,
+    borderWidth: 2,
+    borderStyle: "dashed",
   },
   reasonInput: {
     height: 120,

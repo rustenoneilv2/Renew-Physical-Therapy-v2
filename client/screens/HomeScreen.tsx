@@ -18,6 +18,7 @@ import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 const textLogoImage = require("../assets/images/text-logo.png");
+const iconImage = require("../assets/images/icon-only.png");
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -134,6 +135,11 @@ export default function HomeScreen() {
       }
     >
       <View style={styles.brandHeader}>
+        <Image 
+          source={iconImage}
+          style={styles.iconLogo}
+          resizeMode="contain"
+        />
         <Image 
           source={textLogoImage}
           style={styles.textLogo}
@@ -325,13 +331,20 @@ const styles = StyleSheet.create({
   },
   content: {},
   brandHeader: {
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: Spacing.screenPadding,
     marginBottom: Spacing.lg,
+    gap: Spacing.md,
+  },
+  iconLogo: {
+    width: 40,
+    height: 40,
   },
   textLogo: {
-    width: 200,
-    height: 45,
+    width: 180,
+    height: 40,
   },
   welcome: {
     paddingHorizontal: Spacing.screenPadding,

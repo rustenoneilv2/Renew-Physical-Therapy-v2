@@ -111,7 +111,7 @@ export default function ProfileScreen() {
         />
         <ProfileRow
           icon="credit-card"
-          label="Copay Payments"
+          label="Account Balance"
           badge={pendingCopays}
           onPress={() => navigation.navigate("Payments")}
         />

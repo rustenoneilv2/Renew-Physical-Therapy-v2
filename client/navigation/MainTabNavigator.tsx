@@ -1,7 +1,6 @@
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Feather } from "@expo/vector-icons";
-import { BlurView } from "expo-blur";
 import { Platform, StyleSheet, View } from "react-native";
 import HomeStackNavigator from "@/navigation/HomeStackNavigator";
 import LibraryStackNavigator from "@/navigation/LibraryStackNavigator";
@@ -32,11 +31,7 @@ export default function MainTabNavigator() {
         tabBarInactiveTintColor: "#8E8E93",
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: Platform.select({
-            ios: "transparent",
-            android: "rgba(255, 255, 255, 0.98)",
-            web: "rgba(255, 255, 255, 0.98)",
-          }),
+          backgroundColor: "#FFFFFF",
           borderTopWidth: 1,
           borderTopColor: "rgba(0, 0, 0, 0.08)",
           elevation: 0,
@@ -49,14 +44,6 @@ export default function MainTabNavigator() {
           fontWeight: "500",
           marginTop: 2,
         },
-        tabBarBackground: () =>
-          Platform.OS === "ios" ? (
-            <BlurView
-              intensity={80}
-              tint="light"
-              style={StyleSheet.absoluteFill}
-            />
-          ) : null,
         headerShown: false,
       }}
     >
