@@ -3,139 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Renew PT - Therapist Portal</title>
+  <title>Renew PT - Admin Portal</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #0D1B3A 0%, #1a2d4d 100%);
+      background: #0D1B3A;
       color: #FFFFFF;
       min-height: 100vh;
     }
     
     .header {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(0, 0, 0, 0.3);
       border-bottom: 1px solid rgba(255, 255, 255, 0.1);
       padding: 16px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
     
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    
+    .logo { display: flex; align-items: center; gap: 12px; }
     .logo-icon {
-      width: 40px;
-      height: 40px;
+      width: 40px; height: 40px;
       background: linear-gradient(135deg, #3CAE85 0%, #C65200 100%);
       border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: bold;
     }
+    .logo-text { font-size: 20px; font-weight: 600; }
+    .logo-text span { color: #3CAE85; }
     
-    .logo-text {
-      font-size: 20px;
-      font-weight: 600;
-    }
-    
-    .logo-text span {
-      color: #3CAE85;
-    }
-    
-    .nav-links {
-      display: flex;
-      gap: 24px;
-    }
-    
-    .nav-link {
-      color: rgba(255, 255, 255, 0.7);
-      text-decoration: none;
-      font-size: 14px;
-      transition: color 0.2s;
-    }
-    
-    .nav-link:hover, .nav-link.active {
-      color: #3CAE85;
-    }
-    
-    .main {
-      display: flex;
-      min-height: calc(100vh - 73px);
-    }
-    
-    .sidebar {
-      width: 280px;
-      background: rgba(0, 0, 0, 0.2);
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 24px;
-    }
-    
-    .sidebar h3 {
-      font-size: 12px;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.5);
-      margin-bottom: 12px;
-      letter-spacing: 1px;
-    }
-    
-    .patient-list {
-      list-style: none;
-    }
-    
-    .patient-item {
-      padding: 12px;
+    .nav-tabs { display: flex; gap: 8px; }
+    .nav-tab {
+      padding: 10px 20px;
       border-radius: 8px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       cursor: pointer;
-      transition: background 0.2s;
-      margin-bottom: 4px;
+      font-size: 14px;
+      transition: all 0.2s;
     }
+    .nav-tab:hover { background: rgba(255, 255, 255, 0.05); }
+    .nav-tab.active { background: rgba(60, 174, 133, 0.2); color: #3CAE85; border-color: #3CAE85; }
     
-    .patient-item:hover {
+    .main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+    
+    .page-title { font-size: 28px; font-weight: 600; margin-bottom: 24px; }
+    
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    
+    .card {
       background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-title { font-size: 18px; font-weight: 600; }
     
-    .patient-item.active {
-      background: rgba(60, 174, 133, 0.2);
-      border-left: 3px solid #3CAE85;
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 13px; color: rgba(255, 255, 255, 0.6); margin-bottom: 6px; }
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(0, 0, 0, 0.3);
+      color: white;
+      font-size: 14px;
     }
+    .form-input:focus, .form-textarea:focus, .form-select:focus { outline: none; border-color: #3CAE85; }
+    .form-input::placeholder, .form-textarea::placeholder { color: rgba(255, 255, 255, 0.3); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .form-select option { background: #1a2d4d; }
     
-    .patient-name {
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-    
-    .patient-email {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
-    }
-    
-    .content {
-      flex: 1;
-      padding: 24px;
-    }
-    
-    .content-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-    }
-    
-    .content-title {
-      font-size: 24px;
-      font-weight: 600;
-    }
+    .form-row { display: flex; gap: 12px; }
+    .form-row .form-group { flex: 1; }
     
     .btn {
       padding: 12px 24px;
@@ -145,455 +93,734 @@
       cursor: pointer;
       border: none;
       transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
+    .btn-primary { background: #3CAE85; color: white; }
+    .btn-primary:hover { background: #2d9a73; }
+    .btn-secondary { background: rgba(255, 255, 255, 0.1); color: white; }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn-danger { background: rgba(239, 83, 80, 0.2); color: #EF5350; }
+    .btn-danger:hover { background: rgba(239, 83, 80, 0.3); }
+    .btn-sm { padding: 8px 14px; font-size: 13px; }
+    .btn-block { width: 100%; justify-content: center; }
     
-    .btn-primary {
-      background: #3CAE85;
-      color: white;
-    }
-    
-    .btn-primary:hover {
-      background: #2d9a73;
-    }
-    
-    .btn-secondary {
+    .chip-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 20px;
       background: rgba(255, 255, 255, 0.1);
-      color: white;
-    }
-    
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.15);
-    }
-    
-    .card {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 12px;
-      padding: 24px;
-      margin-bottom: 24px;
-    }
-    
-    .card-title {
-      font-size: 18px;
-      font-weight: 600;
-      margin-bottom: 16px;
-    }
-    
-    .form-group {
-      margin-bottom: 16px;
-    }
-    
-    .form-label {
-      display: block;
-      font-size: 14px;
-      color: rgba(255, 255, 255, 0.7);
-      margin-bottom: 8px;
-    }
-    
-    .form-input {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(0, 0, 0, 0.2);
-      color: white;
-      font-size: 14px;
-    }
-    
-    .form-input:focus {
-      outline: none;
-      border-color: #3CAE85;
-    }
-    
-    .form-input::placeholder {
-      color: rgba(255, 255, 255, 0.3);
-    }
-    
-    .exercise-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
-    }
-    
-    .exercise-card {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 8px;
-      padding: 16px;
-      cursor: pointer;
-      transition: all 0.2s;
-      border: 2px solid transparent;
-    }
-    
-    .exercise-card:hover {
-      background: rgba(255, 255, 255, 0.08);
-    }
-    
-    .exercise-card.selected {
-      border-color: #3CAE85;
-      background: rgba(60, 174, 133, 0.1);
-    }
-    
-    .exercise-name {
-      font-weight: 500;
-      margin-bottom: 4px;
-    }
-    
-    .exercise-meta {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
-    }
-    
-    .playlist-items {
-      list-style: none;
-    }
-    
-    .playlist-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .chip.selected { background: rgba(60, 174, 133, 0.3); color: #3CAE85; }
+    .chip .remove { cursor: pointer; opacity: 0.7; }
+    .chip .remove:hover { opacity: 1; }
+    
+    .item-list { max-height: 400px; overflow-y: auto; }
+    .item-row {
+      display: flex;
+      align-items: center;
       padding: 12px;
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.03);
       border-radius: 8px;
       margin-bottom: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
     }
+    .item-row:hover { background: rgba(255, 255, 255, 0.05); }
+    .item-info { flex: 1; }
+    .item-title { font-weight: 500; margin-bottom: 2px; }
+    .item-meta { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+    .item-actions { display: flex; gap: 8px; }
     
-    .playlist-item-info {
-      flex: 1;
-    }
+    .section { margin-bottom: 32px; }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .section-title { font-size: 20px; font-weight: 600; }
     
-    .playlist-item-name {
-      font-weight: 500;
-    }
-    
-    .playlist-item-dosage {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.5);
-    }
-    
-    .dosage-inputs {
-      display: flex;
-      gap: 8px;
-      margin-right: 16px;
-    }
-    
-    .dosage-input {
-      width: 60px;
-      padding: 8px;
-      text-align: center;
-      border-radius: 6px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      background: rgba(0, 0, 0, 0.2);
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 16px 24px;
+      border-radius: 8px;
+      background: #3CAE85;
       color: white;
-      font-size: 14px;
+      font-weight: 500;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s;
+      z-index: 1000;
     }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.error { background: #EF5350; }
     
-    .remove-btn {
-      background: rgba(255, 82, 82, 0.2);
-      color: #FF5252;
-      border: none;
-      padding: 8px 12px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 12px;
-    }
+    .empty-state { text-align: center; padding: 40px; color: rgba(255, 255, 255, 0.5); }
     
-    .remove-btn:hover {
-      background: rgba(255, 82, 82, 0.3);
-    }
+    .hidden { display: none !important; }
     
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
+    .tag-input-container { display: flex; gap: 8px; }
+    .tag-input-container input { flex: 1; }
     
-    .tab {
-      padding: 12px 24px;
+    .thumbnail-preview {
+      width: 100%;
+      aspect-ratio: 16/9;
       border-radius: 8px;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    
-    .tab.active {
-      background: rgba(60, 174, 133, 0.2);
-      color: #3CAE85;
-      border-color: #3CAE85;
-    }
-    
-    .tab:hover:not(.active) {
-      background: rgba(255, 255, 255, 0.05);
-    }
-    
-    .success-message {
-      background: rgba(60, 174, 133, 0.2);
-      border: 1px solid #3CAE85;
-      color: #3CAE85;
-      padding: 16px;
-      border-radius: 8px;
-      margin-bottom: 24px;
-      display: none;
-    }
-    
-    .success-message.show {
-      display: block;
-    }
-    
-    .empty-state {
-      text-align: center;
-      padding: 48px;
-      color: rgba(255, 255, 255, 0.5);
-    }
-    
-    .search-box {
+      background: rgba(0, 0, 0, 0.3);
       display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.3);
+      margin-bottom: 12px;
+      overflow: hidden;
     }
+    .thumbnail-preview img { width: 100%; height: 100%; object-fit: cover; }
     
-    .search-box input {
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+    .modal {
+      background: #1a2d4d;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .modal-title { font-size: 20px; font-weight: 600; }
+    .modal-close { background: none; border: none; color: rgba(255,255,255,0.7); font-size: 24px; cursor: pointer; }
+    
+    .stats-row { display: flex; gap: 16px; margin-bottom: 24px; }
+    .stat-card {
       flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
     }
+    .stat-value { font-size: 32px; font-weight: 600; color: #3CAE85; }
+    .stat-label { font-size: 13px; color: rgba(255, 255, 255, 0.6); margin-top: 4px; }
   </style>
 </head>
 <body>
   <header class="header">
     <div class="logo">
       <div class="logo-icon">R</div>
-      <div class="logo-text">Renew <span>PT</span></div>
+      <div class="logo-text">Renew <span>PT</span> Admin</div>
     </div>
-    <nav class="nav-links">
-      <a href="#" class="nav-link active">Programs</a>
-      <a href="#" class="nav-link">Patients</a>
-      <a href="#" class="nav-link">Analytics</a>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-page="exercises">Exercises</button>
+      <button class="nav-tab" data-page="categories">Categories</button>
+      <button class="nav-tab" data-page="programs">Programs</button>
+      <button class="nav-tab" data-page="patients">Patients</button>
     </nav>
   </header>
 
   <main class="main">
-    <aside class="sidebar">
-      <h3>Patients</h3>
-      <ul class="patient-list" id="patientList">
-        <li class="patient-item active" data-id="user-1">
-          <div class="patient-name">John Smith</div>
-          <div class="patient-email">john@example.com</div>
-        </li>
-      </ul>
-    </aside>
-
-    <div class="content">
-      <div class="success-message" id="successMessage">
-        Program successfully assigned!
+    <!-- Exercises Page -->
+    <div id="exercisesPage" class="page">
+      <div class="section-header">
+        <h1 class="page-title">Exercise Library</h1>
+        <button class="btn btn-primary" onclick="showExerciseModal()">+ Add Exercise</button>
       </div>
-
-      <div class="content-header">
-        <h1 class="content-title">Create Program</h1>
-      </div>
-
-      <div class="tabs">
-        <button class="tab active" data-tab="new">Create New</button>
-        <button class="tab" data-tab="templates">From Template</button>
-      </div>
-
-      <div id="newProgramTab">
-        <div class="card">
-          <h2 class="card-title">Program Details</h2>
-          <div class="form-group">
-            <label class="form-label">Program Name</label>
-            <input type="text" class="form-input" id="programName" placeholder="e.g., Lower Back Recovery">
-          </div>
-          <div class="form-group">
-            <label class="form-label">Description</label>
-            <input type="text" class="form-input" id="programDescription" placeholder="Optional description">
-          </div>
+      
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-value" id="totalExercises">0</div>
+          <div class="stat-label">Total Exercises</div>
         </div>
-
-        <div class="card">
-          <h2 class="card-title">Add Exercises</h2>
-          <div class="search-box">
-            <input type="text" class="form-input" id="exerciseSearch" placeholder="Search exercises...">
-          </div>
-          <div class="exercise-grid" id="exerciseGrid">
-            <!-- Populated by JS -->
-          </div>
+        <div class="stat-card">
+          <div class="stat-value" id="totalCategories">0</div>
+          <div class="stat-label">Body Regions</div>
         </div>
-
-        <div class="card">
-          <h2 class="card-title">Selected Exercises</h2>
-          <ul class="playlist-items" id="selectedExercises">
-            <li class="empty-state">No exercises added yet. Click exercises above to add them.</li>
-          </ul>
-        </div>
-
-        <button class="btn btn-primary" id="assignProgram" style="width: 100%;">
-          Assign Program to Patient
-        </button>
       </div>
+      
+      <div class="section">
+        <div class="chip-container" id="categoryFilters"></div>
+      </div>
+      
+      <div class="item-list" id="exerciseList"></div>
+    </div>
+
+    <!-- Categories Page -->
+    <div id="categoriesPage" class="page hidden">
+      <div class="section-header">
+        <h1 class="page-title">Body Region Categories</h1>
+        <button class="btn btn-primary" onclick="showCategoryModal()">+ Add Category</button>
+      </div>
+      
+      <div class="grid" id="categoryGrid"></div>
+    </div>
+
+    <!-- Programs Page -->
+    <div id="programsPage" class="page hidden">
+      <div class="section-header">
+        <h1 class="page-title">Programs & Templates</h1>
+        <button class="btn btn-primary" onclick="showProgramModal()">+ Create Program</button>
+      </div>
+      
+      <div class="item-list" id="programList"></div>
+    </div>
+
+    <!-- Patients Page -->
+    <div id="patientsPage" class="page hidden">
+      <div class="section-header">
+        <h1 class="page-title">Patient Management</h1>
+      </div>
+      
+      <div class="item-list" id="patientList"></div>
     </div>
   </main>
 
+  <!-- Exercise Modal -->
+  <div id="exerciseModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="exerciseModalTitle">Add Exercise</h2>
+        <button class="modal-close" onclick="hideExerciseModal()">&times;</button>
+      </div>
+      <form id="exerciseForm">
+        <input type="hidden" id="exerciseId">
+        <div class="form-group">
+          <label class="form-label">Exercise Title *</label>
+          <input type="text" class="form-input" id="exerciseTitle" placeholder="e.g., Cat-Cow Stretch" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Body Region *</label>
+            <select class="form-select" id="exerciseCategory" required></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Duration</label>
+            <input type="text" class="form-input" id="exerciseDuration" placeholder="e.g., 3 min">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Video URL</label>
+          <input type="url" class="form-input" id="exerciseVideoUrl" placeholder="https://...">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Thumbnail URL</label>
+          <input type="url" class="form-input" id="exerciseThumbnailUrl" placeholder="https://...">
+          <div class="thumbnail-preview" id="thumbnailPreview">No thumbnail</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cues (one per line)</label>
+          <textarea class="form-textarea" id="exerciseCues" placeholder="Stand with feet hip-width apart&#10;Keep back straight&#10;Breathe steadily"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Modifications (one per line)</label>
+          <textarea class="form-textarea" id="exerciseModifications" placeholder="Use a chair for support&#10;Reduce range of motion"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Contraindications (one per line)</label>
+          <textarea class="form-textarea" id="exerciseContraindications" placeholder="Acute injury&#10;Recent surgery"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Body Part Tags</label>
+          <div class="tag-input-container">
+            <input type="text" class="form-input" id="tagInput" placeholder="Add tag...">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="addTag()">Add</button>
+          </div>
+          <div class="chip-container" id="tagContainer"></div>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" onclick="hideExerciseModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex:1">Save Exercise</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Category Modal -->
+  <div id="categoryModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="categoryModalTitle">Add Category</h2>
+        <button class="modal-close" onclick="hideCategoryModal()">&times;</button>
+      </div>
+      <form id="categoryForm">
+        <input type="hidden" id="categoryId">
+        <div class="form-group">
+          <label class="form-label">Category Name *</label>
+          <input type="text" class="form-input" id="categoryName" placeholder="e.g., Lower Back" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Icon/Image URL (optional)</label>
+          <input type="url" class="form-input" id="categoryImageUrl" placeholder="https://...">
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" onclick="hideCategoryModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex:1">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Program Modal -->
+  <div id="programModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title">Create Program</h2>
+        <button class="modal-close" onclick="hideProgramModal()">&times;</button>
+      </div>
+      <form id="programForm">
+        <div class="form-group">
+          <label class="form-label">Program Name *</label>
+          <input type="text" class="form-input" id="programName" placeholder="e.g., Lower Back Recovery" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="programDescription" placeholder="Program description..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Assign to Patient</label>
+          <select class="form-select" id="programPatient"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Select Exercises</label>
+          <div class="item-list" id="programExerciseList" style="max-height: 200px;"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Selected Exercises</label>
+          <div id="selectedProgramExercises" class="item-list"></div>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" onclick="hideProgramModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex:1">Create Program</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
   <script>
     let exercises = [];
-    let selectedExercises = [];
-    let selectedPatientId = 'user-1';
+    let categories = [];
+    let patients = [];
+    let programs = [];
+    let currentTags = [];
+    let selectedProgramExercises = [];
+    let activeFilter = null;
 
-    async function loadExercises() {
-      try {
-        const res = await fetch('/api/exercises');
-        exercises = await res.json();
-        renderExercises();
-      } catch (err) {
-        console.error('Failed to load exercises:', err);
-      }
+    // API calls
+    async function fetchExercises() {
+      const res = await fetch('/api/exercises');
+      exercises = await res.json();
+      renderExercises();
+      document.getElementById('totalExercises').textContent = exercises.length;
     }
 
-    function renderExercises(filter = '') {
-      const grid = document.getElementById('exerciseGrid');
-      const filtered = exercises.filter(ex => 
-        ex.title.toLowerCase().includes(filter.toLowerCase()) ||
-        ex.categoryId.toLowerCase().includes(filter.toLowerCase())
-      );
+    async function fetchCategories() {
+      const res = await fetch('/api/categories');
+      categories = await res.json();
+      renderCategories();
+      renderCategoryFilters();
+      renderCategorySelect();
+      document.getElementById('totalCategories').textContent = categories.length;
+    }
 
-      grid.innerHTML = filtered.map(ex => `
-        <div class="exercise-card ${selectedExercises.find(s => s.id === ex.id) ? 'selected' : ''}" 
-             onclick="toggleExercise('${ex.id}')">
-          <div class="exercise-name">${ex.title}</div>
-          <div class="exercise-meta">${ex.duration} | ${ex.difficulty}</div>
+    async function fetchPatients() {
+      // Mock patient data
+      patients = [{ id: 'user-1', name: 'John Smith', email: 'john@example.com' }];
+      renderPatients();
+      renderPatientSelect();
+    }
+
+    async function fetchPrograms() {
+      const res = await fetch('/api/playlists');
+      programs = await res.json();
+      renderPrograms();
+    }
+
+    // Render functions
+    function renderExercises() {
+      const list = document.getElementById('exerciseList');
+      const filtered = activeFilter ? exercises.filter(e => e.categoryId === activeFilter) : exercises;
+      
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty-state">No exercises found. Add your first exercise!</div>';
+        return;
+      }
+      
+      list.innerHTML = filtered.map(ex => {
+        const cat = categories.find(c => c.id === ex.categoryId);
+        return `
+          <div class="item-row">
+            <div class="item-info">
+              <div class="item-title">${ex.title}</div>
+              <div class="item-meta">${cat?.name || ex.categoryId} | ${ex.duration} | ${ex.tags?.join(', ') || 'No tags'}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-secondary btn-sm" onclick="editExercise('${ex.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteExercise('${ex.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCategories() {
+      const grid = document.getElementById('categoryGrid');
+      grid.innerHTML = categories.map(cat => `
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">${cat.name}</div>
+            <button class="btn btn-secondary btn-sm" onclick="editCategory('${cat.id}')">Edit</button>
+          </div>
+          <div class="item-meta">${cat.exerciseCount || 0} exercises</div>
         </div>
       `).join('');
     }
 
-    function toggleExercise(exerciseId) {
-      const exercise = exercises.find(ex => ex.id === exerciseId);
-      if (!exercise) return;
-
-      const existing = selectedExercises.findIndex(s => s.id === exerciseId);
-      if (existing >= 0) {
-        selectedExercises.splice(existing, 1);
-      } else {
-        selectedExercises.push({
-          id: exercise.id,
-          title: exercise.title,
-          sets: 3,
-          reps: 10,
-          holdSeconds: null
-        });
-      }
-      renderExercises(document.getElementById('exerciseSearch').value);
-      renderSelectedExercises();
+    function renderCategoryFilters() {
+      const container = document.getElementById('categoryFilters');
+      container.innerHTML = `
+        <div class="chip ${!activeFilter ? 'selected' : ''}" onclick="filterByCategory(null)">All</div>
+        ${categories.map(cat => `
+          <div class="chip ${activeFilter === cat.id ? 'selected' : ''}" onclick="filterByCategory('${cat.id}')">${cat.name}</div>
+        `).join('')}
+      `;
     }
 
-    function renderSelectedExercises() {
-      const list = document.getElementById('selectedExercises');
-      
-      if (selectedExercises.length === 0) {
-        list.innerHTML = '<li class="empty-state">No exercises added yet. Click exercises above to add them.</li>';
-        return;
-      }
+    function renderCategorySelect() {
+      const select = document.getElementById('exerciseCategory');
+      select.innerHTML = categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+    }
 
-      list.innerHTML = selectedExercises.map((ex, index) => `
-        <li class="playlist-item">
-          <div class="playlist-item-info">
-            <div class="playlist-item-name">${ex.title}</div>
-            <div class="playlist-item-dosage">${ex.sets} sets x ${ex.holdSeconds ? ex.holdSeconds + 's hold' : ex.reps + ' reps'}</div>
+    function renderPatientSelect() {
+      const select = document.getElementById('programPatient');
+      select.innerHTML = `<option value="">Select patient...</option>` +
+        patients.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    }
+
+    function renderPatients() {
+      const list = document.getElementById('patientList');
+      list.innerHTML = patients.map(p => `
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title">${p.name}</div>
+            <div class="item-meta">${p.email}</div>
           </div>
-          <div class="dosage-inputs">
-            <input type="number" class="dosage-input" value="${ex.sets}" onchange="updateDosage(${index}, 'sets', this.value)" placeholder="Sets">
-            <input type="number" class="dosage-input" value="${ex.reps || ''}" onchange="updateDosage(${index}, 'reps', this.value)" placeholder="Reps">
-          </div>
-          <button class="remove-btn" onclick="removeExercise(${index})">Remove</button>
-        </li>
+        </div>
       `).join('');
     }
 
-    function updateDosage(index, field, value) {
-      selectedExercises[index][field] = parseInt(value) || null;
-      renderSelectedExercises();
-    }
-
-    function removeExercise(index) {
-      selectedExercises.splice(index, 1);
-      renderExercises(document.getElementById('exerciseSearch').value);
-      renderSelectedExercises();
-    }
-
-    async function assignProgram() {
-      const name = document.getElementById('programName').value.trim();
-      const description = document.getElementById('programDescription').value.trim();
-
-      if (!name) {
-        alert('Please enter a program name');
+    function renderPrograms() {
+      const list = document.getElementById('programList');
+      if (programs.length === 0) {
+        list.innerHTML = '<div class="empty-state">No programs created yet.</div>';
         return;
       }
+      list.innerHTML = programs.map(prog => `
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title">${prog.name}</div>
+            <div class="item-meta">${prog.items?.length || 0} exercises</div>
+          </div>
+          <div class="item-actions">
+            <button class="btn btn-danger btn-sm" onclick="deleteProgram('${prog.id}')">Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
 
-      if (selectedExercises.length === 0) {
-        alert('Please add at least one exercise');
-        return;
+    function renderProgramExerciseList() {
+      const list = document.getElementById('programExerciseList');
+      list.innerHTML = exercises.map(ex => `
+        <div class="item-row" style="cursor:pointer" onclick="toggleProgramExercise('${ex.id}')">
+          <div class="item-info">
+            <div class="item-title">${ex.title}</div>
+            <div class="item-meta">${ex.duration}</div>
+          </div>
+          <div>${selectedProgramExercises.includes(ex.id) ? '✓' : ''}</div>
+        </div>
+      `).join('');
+      
+      const selected = document.getElementById('selectedProgramExercises');
+      const selectedExs = exercises.filter(e => selectedProgramExercises.includes(e.id));
+      selected.innerHTML = selectedExs.length === 0 
+        ? '<div class="empty-state">No exercises selected</div>'
+        : selectedExs.map(ex => `<div class="chip">${ex.title}</div>`).join('');
+    }
+
+    // Filter
+    function filterByCategory(catId) {
+      activeFilter = catId;
+      renderCategoryFilters();
+      renderExercises();
+    }
+
+    // Exercise CRUD
+    function showExerciseModal(exercise = null) {
+      document.getElementById('exerciseModal').classList.remove('hidden');
+      document.getElementById('exerciseModalTitle').textContent = exercise ? 'Edit Exercise' : 'Add Exercise';
+      
+      if (exercise) {
+        document.getElementById('exerciseId').value = exercise.id;
+        document.getElementById('exerciseTitle').value = exercise.title;
+        document.getElementById('exerciseCategory').value = exercise.categoryId;
+        document.getElementById('exerciseDuration').value = exercise.duration;
+        document.getElementById('exerciseVideoUrl').value = exercise.videoUrl || '';
+        document.getElementById('exerciseThumbnailUrl').value = exercise.thumbnailUrl || '';
+        document.getElementById('exerciseCues').value = exercise.cues?.join('\n') || '';
+        document.getElementById('exerciseModifications').value = exercise.modifications?.join('\n') || '';
+        document.getElementById('exerciseContraindications').value = exercise.contraindications?.join('\n') || '';
+        currentTags = exercise.tags || [];
+      } else {
+        document.getElementById('exerciseForm').reset();
+        document.getElementById('exerciseId').value = '';
+        currentTags = [];
       }
+      renderTags();
+      updateThumbnailPreview();
+    }
 
+    function hideExerciseModal() {
+      document.getElementById('exerciseModal').classList.add('hidden');
+    }
+
+    function editExercise(id) {
+      const ex = exercises.find(e => e.id === id);
+      if (ex) showExerciseModal(ex);
+    }
+
+    async function deleteExercise(id) {
+      if (!confirm('Delete this exercise?')) return;
       try {
-        const res = await fetch('/api/playlists', {
+        await fetch(`/api/exercises/${id}`, { method: 'DELETE' });
+        showToast('Exercise deleted');
+        fetchExercises();
+      } catch (err) {
+        showToast('Failed to delete', true);
+      }
+    }
+
+    document.getElementById('exerciseForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('exerciseId').value;
+      const data = {
+        title: document.getElementById('exerciseTitle').value,
+        categoryId: document.getElementById('exerciseCategory').value,
+        duration: document.getElementById('exerciseDuration').value || '3 min',
+        videoUrl: document.getElementById('exerciseVideoUrl').value,
+        thumbnailUrl: document.getElementById('exerciseThumbnailUrl').value,
+        cues: document.getElementById('exerciseCues').value.split('\n').filter(Boolean),
+        modifications: document.getElementById('exerciseModifications').value.split('\n').filter(Boolean),
+        contraindications: document.getElementById('exerciseContraindications').value.split('\n').filter(Boolean),
+        tags: currentTags,
+        difficulty: 'Beginner'
+      };
+      
+      try {
+        if (id) {
+          await fetch(`/api/exercises/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showToast('Exercise updated');
+        } else {
+          await fetch('/api/exercises', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showToast('Exercise created');
+        }
+        hideExerciseModal();
+        fetchExercises();
+      } catch (err) {
+        showToast('Failed to save', true);
+      }
+    });
+
+    // Tags
+    function addTag() {
+      const input = document.getElementById('tagInput');
+      const tag = input.value.trim().toLowerCase();
+      if (tag && !currentTags.includes(tag)) {
+        currentTags.push(tag);
+        renderTags();
+      }
+      input.value = '';
+    }
+
+    function removeTag(tag) {
+      currentTags = currentTags.filter(t => t !== tag);
+      renderTags();
+    }
+
+    function renderTags() {
+      const container = document.getElementById('tagContainer');
+      container.innerHTML = currentTags.map(tag => `
+        <div class="chip">${tag} <span class="remove" onclick="removeTag('${tag}')">&times;</span></div>
+      `).join('');
+    }
+
+    // Thumbnail preview
+    document.getElementById('exerciseThumbnailUrl').addEventListener('input', updateThumbnailPreview);
+    function updateThumbnailPreview() {
+      const url = document.getElementById('exerciseThumbnailUrl').value;
+      const preview = document.getElementById('thumbnailPreview');
+      if (url) {
+        preview.innerHTML = `<img src="${url}" onerror="this.parentElement.innerHTML='Invalid URL'">`;
+      } else {
+        preview.innerHTML = 'No thumbnail';
+      }
+    }
+
+    // Category CRUD
+    function showCategoryModal(category = null) {
+      document.getElementById('categoryModal').classList.remove('hidden');
+      document.getElementById('categoryModalTitle').textContent = category ? 'Edit Category' : 'Add Category';
+      
+      if (category) {
+        document.getElementById('categoryId').value = category.id;
+        document.getElementById('categoryName').value = category.name;
+        document.getElementById('categoryImageUrl').value = category.imageUrl || '';
+      } else {
+        document.getElementById('categoryForm').reset();
+        document.getElementById('categoryId').value = '';
+      }
+    }
+
+    function hideCategoryModal() {
+      document.getElementById('categoryModal').classList.add('hidden');
+    }
+
+    function editCategory(id) {
+      const cat = categories.find(c => c.id === id);
+      if (cat) showCategoryModal(cat);
+    }
+
+    document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('categoryId').value;
+      const data = {
+        name: document.getElementById('categoryName').value,
+        imageUrl: document.getElementById('categoryImageUrl').value
+      };
+      
+      try {
+        if (id) {
+          await fetch(`/api/categories/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showToast('Category updated');
+        } else {
+          await fetch('/api/categories', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          showToast('Category created');
+        }
+        hideCategoryModal();
+        fetchCategories();
+      } catch (err) {
+        showToast('Failed to save', true);
+      }
+    });
+
+    // Program CRUD
+    function showProgramModal() {
+      document.getElementById('programModal').classList.remove('hidden');
+      document.getElementById('programForm').reset();
+      selectedProgramExercises = [];
+      renderProgramExerciseList();
+    }
+
+    function hideProgramModal() {
+      document.getElementById('programModal').classList.add('hidden');
+    }
+
+    function toggleProgramExercise(id) {
+      if (selectedProgramExercises.includes(id)) {
+        selectedProgramExercises = selectedProgramExercises.filter(e => e !== id);
+      } else {
+        selectedProgramExercises.push(id);
+      }
+      renderProgramExerciseList();
+    }
+
+    async function deleteProgram(id) {
+      if (!confirm('Delete this program?')) return;
+      try {
+        await fetch(`/api/playlists/${id}`, { method: 'DELETE' });
+        showToast('Program deleted');
+        fetchPrograms();
+      } catch (err) {
+        showToast('Failed to delete', true);
+      }
+    }
+
+    document.getElementById('programForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        name: document.getElementById('programName').value,
+        description: document.getElementById('programDescription').value,
+        assignToPatientId: document.getElementById('programPatient').value || undefined,
+        items: selectedProgramExercises.map((id, i) => ({
+          exerciseId: id,
+          sets: 3,
+          reps: 10,
+          order: i + 1
+        }))
+      };
+      
+      try {
+        await fetch('/api/playlists', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name,
-            description,
-            assignToPatientId: selectedPatientId,
-            items: selectedExercises.map((ex, index) => ({
-              exerciseId: ex.id,
-              sets: ex.sets || 3,
-              reps: ex.reps || 10,
-              holdSeconds: ex.holdSeconds,
-              order: index + 1
-            }))
-          })
+          body: JSON.stringify(data)
         });
-
-        if (!res.ok) throw new Error('Failed to create program');
-
-        // Show success
-        document.getElementById('successMessage').classList.add('show');
-        setTimeout(() => {
-          document.getElementById('successMessage').classList.remove('show');
-        }, 3000);
-
-        // Reset form
-        document.getElementById('programName').value = '';
-        document.getElementById('programDescription').value = '';
-        selectedExercises = [];
-        renderExercises();
-        renderSelectedExercises();
-
+        showToast('Program created');
+        hideProgramModal();
+        fetchPrograms();
       } catch (err) {
-        alert('Failed to assign program: ' + err.message);
+        showToast('Failed to create', true);
       }
+    });
+
+    // Navigation
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+      tab.addEventListener('click', (e) => {
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        e.target.classList.add('active');
+        
+        document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`${e.target.dataset.page}Page`).classList.remove('hidden');
+      });
+    });
+
+    // Toast
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.className = `toast show ${isError ? 'error' : ''}`;
+      setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
-    // Event listeners
-    document.getElementById('exerciseSearch').addEventListener('input', (e) => {
-      renderExercises(e.target.value);
-    });
-
-    document.getElementById('assignProgram').addEventListener('click', assignProgram);
-
-    document.querySelectorAll('.tab').forEach(tab => {
-      tab.addEventListener('click', (e) => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        e.target.classList.add('active');
-      });
-    });
-
-    document.querySelectorAll('.patient-item').forEach(item => {
-      item.addEventListener('click', (e) => {
-        document.querySelectorAll('.patient-item').forEach(i => i.classList.remove('active'));
-        e.currentTarget.classList.add('active');
-        selectedPatientId = e.currentTarget.dataset.id;
-      });
-    });
-
     // Initialize
-    loadExercises();
+    fetchExercises();
+    fetchCategories();
+    fetchPatients();
+    fetchPrograms();
   </script>
 </body>
 </html>

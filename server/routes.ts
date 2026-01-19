@@ -487,6 +487,125 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(exercise);
   });
 
+  // Create exercise
+  app.post("/api/exercises", (req: Request, res: Response) => {
+    const { title, categoryId, duration, thumbnailUrl, videoUrl, cues, modifications, contraindications, tags, difficulty } = req.body;
+    
+    const exercise = {
+      id: `ex-${Date.now()}`,
+      title,
+      categoryId,
+      duration: duration || "3 min",
+      difficulty: difficulty || "Beginner",
+      thumbnailUrl: thumbnailUrl || "",
+      videoUrl: videoUrl || "",
+      cues: cues || [],
+      modifications: modifications || [],
+      contraindications: contraindications || [],
+      tags: tags || [],
+    };
+    
+    storage.exercises.push(exercise);
+    
+    // Update category exercise count
+    const catIndex = storage.categories.findIndex(c => c.id === categoryId);
+    if (catIndex !== -1) {
+      storage.categories[catIndex].exerciseCount = (storage.categories[catIndex].exerciseCount || 0) + 1;
+    }
+    
+    res.status(201).json(exercise);
+  });
+
+  // Update exercise
+  app.put("/api/exercises/:id", (req: Request, res: Response) => {
+    const index = storage.exercises.findIndex((e) => e.id === req.params.id);
+    if (index === -1) {
+      return res.status(404).json({ error: "Exercise not found" });
+    }
+    
+    const oldCategoryId = storage.exercises[index].categoryId;
+    const { title, categoryId, duration, thumbnailUrl, videoUrl, cues, modifications, contraindications, tags, difficulty } = req.body;
+    
+    storage.exercises[index] = {
+      ...storage.exercises[index],
+      title: title ?? storage.exercises[index].title,
+      categoryId: categoryId ?? storage.exercises[index].categoryId,
+      duration: duration ?? storage.exercises[index].duration,
+      difficulty: difficulty ?? storage.exercises[index].difficulty,
+      thumbnailUrl: thumbnailUrl ?? storage.exercises[index].thumbnailUrl,
+      videoUrl: videoUrl ?? storage.exercises[index].videoUrl,
+      cues: cues ?? storage.exercises[index].cues,
+      modifications: modifications ?? storage.exercises[index].modifications,
+      contraindications: contraindications ?? storage.exercises[index].contraindications,
+      tags: tags ?? storage.exercises[index].tags,
+    };
+    
+    // Update category counts if category changed
+    if (oldCategoryId !== categoryId) {
+      const oldCatIndex = storage.categories.findIndex(c => c.id === oldCategoryId);
+      const newCatIndex = storage.categories.findIndex(c => c.id === categoryId);
+      if (oldCatIndex !== -1) {
+        storage.categories[oldCatIndex].exerciseCount = Math.max(0, (storage.categories[oldCatIndex].exerciseCount || 1) - 1);
+      }
+      if (newCatIndex !== -1) {
+        storage.categories[newCatIndex].exerciseCount = (storage.categories[newCatIndex].exerciseCount || 0) + 1;
+      }
+    }
+    
+    res.json(storage.exercises[index]);
+  });
+
+  // Delete exercise
+  app.delete("/api/exercises/:id", (req: Request, res: Response) => {
+    const index = storage.exercises.findIndex((e) => e.id === req.params.id);
+    if (index === -1) {
+      return res.status(404).json({ error: "Exercise not found" });
+    }
+    
+    const categoryId = storage.exercises[index].categoryId;
+    storage.exercises.splice(index, 1);
+    
+    // Update category exercise count
+    const catIndex = storage.categories.findIndex(c => c.id === categoryId);
+    if (catIndex !== -1) {
+      storage.categories[catIndex].exerciseCount = Math.max(0, (storage.categories[catIndex].exerciseCount || 1) - 1);
+    }
+    
+    res.status(204).send();
+  });
+
+  // Create category
+  app.post("/api/categories", (req: Request, res: Response) => {
+    const { name, imageUrl } = req.body;
+    
+    const category = {
+      id: name.toLowerCase().replace(/\s+/g, '-'),
+      name,
+      imageUrl: imageUrl || "",
+      exerciseCount: 0,
+    };
+    
+    storage.categories.push(category);
+    res.status(201).json(category);
+  });
+
+  // Update category
+  app.put("/api/categories/:id", (req: Request, res: Response) => {
+    const index = storage.categories.findIndex((c) => c.id === req.params.id);
+    if (index === -1) {
+      return res.status(404).json({ error: "Category not found" });
+    }
+    
+    const { name, imageUrl } = req.body;
+    storage.categories[index] = {
+      ...storage.categories[index],
+      name: name ?? storage.categories[index].name,
+      imageUrl: imageUrl ?? storage.categories[index].imageUrl,
+    };
+    
+    res.json(storage.categories[index]);
+  });
+
   // Threads & Messages
   app.get("/api/threads", (_req: Request, res: Response) => {
     const threads = Array.from(storage.threads.values()).map((thread) => {
