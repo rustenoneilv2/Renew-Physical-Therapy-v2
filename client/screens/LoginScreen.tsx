@@ -1,13 +1,12 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Image, Pressable, ImageBackground, TextInput } from "react-native";
+import { View, StyleSheet, Image, Pressable, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { ThemedText } from "@/components/ThemedText";
-import { Button } from "@/components/Button";
-import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
@@ -18,7 +17,6 @@ type Props = {
 
 export default function LoginScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
-  const { theme } = useTheme();
   const { login, verifyToken } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -63,12 +61,12 @@ export default function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <ImageBackground
-      source={require("../assets/images/login-bg.png")}
-      style={styles.backgroundImage}
-      resizeMode="cover"
-    >
-      <View style={styles.overlay} />
+    <View style={styles.container}>
+      <LinearGradient
+        colors={["#F8F9FA", "#E8ECF0", "#F0F2F5"]}
+        locations={[0, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       <KeyboardAwareScrollViewCompat
         style={styles.scrollView}
         contentContainerStyle={[
@@ -222,17 +220,13 @@ export default function LoginScreen({ navigation }: Props) {
           </ThemedText>
         </View>
       </KeyboardAwareScrollViewCompat>
-    </ImageBackground>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  backgroundImage: {
+  container: {
     flex: 1,
-  },
-  overlay: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(255, 255, 255, 0.3)",
   },
   scrollView: {
     flex: 1,
@@ -255,14 +249,14 @@ const styles = StyleSheet.create({
     height: 50,
   },
   formCard: {
-    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    backgroundColor: "#FFFFFF",
     borderRadius: BorderRadius.card,
     overflow: "hidden",
     shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 4,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 8,
+    elevation: 3,
   },
   inputRow: {
     flexDirection: "row",
@@ -280,7 +274,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.08)",
+    backgroundColor: "rgba(0, 0, 0, 0.06)",
     marginHorizontal: Spacing.lg,
   },
   tokenInfo: {
@@ -298,7 +292,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     shadowColor: BrandColors.teal,
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.25,
     shadowRadius: 8,
     elevation: 4,
   },
@@ -333,7 +327,7 @@ const styles = StyleSheet.create({
     marginTop: Spacing["3xl"],
     paddingTop: Spacing.xl,
     borderTopWidth: 1,
-    borderTopColor: "rgba(0, 0, 0, 0.08)",
+    borderTopColor: "rgba(0, 0, 0, 0.06)",
   },
   footerText: {
     color: "#8E8E93",
