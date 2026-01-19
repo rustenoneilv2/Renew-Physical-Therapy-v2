@@ -8,6 +8,8 @@ import ThreadDetailScreen from "@/screens/ThreadDetailScreen";
 import DocumentsScreen from "@/screens/DocumentsScreen";
 import RequestAppointmentScreen from "@/screens/RequestAppointmentScreen";
 import PaymentsScreen from "@/screens/PaymentsScreen";
+import PlanScreen from "@/screens/PlanScreen";
+import PlanItemDetailScreen from "@/screens/PlanItemDetailScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -20,6 +22,8 @@ export type RootStackParamList = {
   Documents: undefined;
   RequestAppointment: undefined;
   Payments: undefined;
+  Plan: { planId?: string };
+  PlanItemDetail: { planId: string; itemId: string };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -88,6 +92,20 @@ export default function RootStackNavigator() {
             component={PaymentsScreen}
             options={{
               headerTitle: "Copay Payments",
+            }}
+          />
+          <Stack.Screen
+            name="Plan"
+            component={PlanScreen}
+            options={{
+              headerTitle: "My Plan",
+            }}
+          />
+          <Stack.Screen
+            name="PlanItemDetail"
+            component={PlanItemDetailScreen}
+            options={{
+              headerTitle: "Exercise",
             }}
           />
         </>

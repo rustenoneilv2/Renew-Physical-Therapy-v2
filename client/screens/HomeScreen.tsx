@@ -1,24 +1,61 @@
-import React, { useState, useCallback, useMemo } from "react";
-import { View, ScrollView, RefreshControl, StyleSheet } from "react-native";
+import React, { useMemo } from "react";
+import { View, ScrollView, Pressable, RefreshControl, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useQuery } from "@tanstack/react-query";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { SectionHeader } from "@/components/SectionHeader";
 import { HorizontalRail } from "@/components/HorizontalRail";
 import { ThumbnailCard } from "@/components/ThumbnailCard";
-import { EmptyState } from "@/components/EmptyState";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
-import { Spacing, BrandColors } from "@/constants/theme";
-import { exercises, samplePlan, categories, type PlanItem } from "@/data/mockData";
+import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+interface Exercise {
+  id: string;
+  title: string;
+  categoryId: string;
+  duration: string;
+  difficulty: string;
+}
+
+interface PlanItemWithExercise {
+  id: string;
+  planId: string;
+  exerciseId: string;
+  sets: number;
+  reps: number | null;
+  holdSeconds: number | null;
+  exercise: Exercise | null;
+  completedToday: boolean;
+}
+
+interface TodaysPlan {
+  id: string;
+  name: string;
+  description: string | null;
+  items: PlanItemWithExercise[];
+  progress: {
+    completed: number;
+    total: number;
+    percentage: number;
+  };
+}
+
+interface Category {
+  id: string;
+  name: string;
+  exerciseCount: number;
+}
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
@@ -28,24 +65,18 @@ export default function HomeScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
 
-  const [plan, setPlan] = useState(samplePlan);
-  const [refreshing, setRefreshing] = useState(false);
+  const { data: todaysPlan, isLoading: planLoading, refetch: refetchPlan, isRefetching } = useQuery<TodaysPlan | null>({
+    queryKey: ["/api/plans/today"],
+  });
 
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    setRefreshing(false);
-  }, []);
+  const { data: exercises = [] } = useQuery<Exercise[]>({
+    queryKey: ["/api/exercises"],
+  });
 
-  const getExercise = (exerciseId: string) => {
-    return exercises.find((e) => e.id === exerciseId);
-  };
+  const { data: categories = [] } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
 
-  const getDosageText = (item: PlanItem) => {
-    return `${item.sets} x ${item.reps}${item.holdSeconds ? ` (${item.holdSeconds}s)` : ""}`;
-  };
-
-  // Featured hero items
   const heroItems = useMemo(() => [
     {
       id: "featured-1",
@@ -67,20 +98,20 @@ export default function HomeScreen() {
     },
   ], []);
 
-  // Continue where you left off
-  const continueItems = plan.items.filter((item) => !item.completed);
+  const getDosageText = (item: PlanItemWithExercise) => {
+    if (item.holdSeconds) {
+      return `${item.sets} × ${item.holdSeconds}s hold`;
+    }
+    return `${item.sets} × ${item.reps} reps`;
+  };
 
-  // Recommended exercises
+  const continueItems = todaysPlan?.items.filter((item) => !item.completedToday) || [];
   const recommendedExercises = exercises.slice(0, 6);
-
-  // New exercises
   const newExercises = exercises.slice(2, 8);
-
-  // By body area
   const bodyAreas = categories.slice(0, 4);
 
-  const completedCount = plan.items.filter((item) => item.completed).length;
-  const totalCount = plan.items.length;
+  const completedCount = todaysPlan?.progress.completed || 0;
+  const totalCount = todaysPlan?.progress.total || 0;
 
   return (
     <ScrollView
@@ -96,13 +127,12 @@ export default function HomeScreen() {
       showsVerticalScrollIndicator={false}
       refreshControl={
         <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
+          refreshing={isRefetching}
+          onRefresh={() => refetchPlan()}
           tintColor={BrandColors.teal}
         />
       }
     >
-      {/* Welcome */}
       <View style={styles.welcome}>
         <ThemedText type="body" style={{ color: theme.textSecondary }}>
           Welcome back,
@@ -110,7 +140,6 @@ export default function HomeScreen() {
         <ThemedText type="h1">{user?.name || "Patient"}</ThemedText>
       </View>
 
-      {/* Hero Carousel */}
       <HeroCarousel
         items={heroItems}
         onItemPress={(id) => {
@@ -121,18 +150,24 @@ export default function HomeScreen() {
         }}
       />
 
-      {/* Today's Plan Progress */}
-      {plan.items.length > 0 ? (
-        <View style={styles.planProgress}>
-          <View
-            style={[
-              styles.planCard,
-              { backgroundColor: theme.backgroundSecondary },
-            ]}
-          >
+      {todaysPlan ? (
+        <Pressable
+          style={styles.planProgress}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            navigation.navigate("Plan", { planId: todaysPlan.id });
+          }}
+        >
+          <View style={[styles.planCard, { backgroundColor: theme.backgroundSecondary }]}>
             <View style={styles.planHeader}>
-              <View>
-                <ThemedText type="h3">{plan.name}</ThemedText>
+              <View style={{ flex: 1 }}>
+                <View style={styles.planTitleRow}>
+                  <ThemedText type="h3">Today's Plan</ThemedText>
+                  <Feather name="chevron-right" size={20} color={theme.textMuted} />
+                </View>
+                <ThemedText type="body" style={{ color: BrandColors.teal, marginTop: 2 }}>
+                  {todaysPlan.name}
+                </ThemedText>
                 <ThemedText
                   type="small"
                   style={{ color: theme.textSecondary, marginTop: 4 }}
@@ -142,37 +177,47 @@ export default function HomeScreen() {
               </View>
               <View style={styles.progressCircle}>
                 <ThemedText type="h3" style={{ color: BrandColors.orange }}>
-                  {Math.round((completedCount / totalCount) * 100)}%
+                  {todaysPlan.progress.percentage}%
                 </ThemedText>
               </View>
             </View>
-            <View
-              style={[
-                styles.progressBar,
-                { backgroundColor: theme.backgroundTertiary },
-              ]}
-            >
+            <View style={[styles.progressBar, { backgroundColor: theme.backgroundTertiary }]}>
               <View
                 style={[
                   styles.progressFill,
                   {
                     backgroundColor: BrandColors.orange,
-                    width: `${(completedCount / totalCount) * 100}%`,
+                    width: `${todaysPlan.progress.percentage}%`,
                   },
                 ]}
               />
             </View>
           </View>
+        </Pressable>
+      ) : !planLoading ? (
+        <View style={styles.planProgress}>
+          <View style={[styles.emptyPlanCard, { backgroundColor: theme.backgroundSecondary }]}>
+            <Feather name="clipboard" size={32} color={theme.textMuted} />
+            <ThemedText type="body" style={{ color: theme.textSecondary, marginTop: Spacing.md, textAlign: "center" }}>
+              No plan assigned yet
+            </ThemedText>
+            <ThemedText type="caption" style={{ color: theme.textMuted, marginTop: Spacing.xs, textAlign: "center" }}>
+              Your therapist will create a personalized plan for you
+            </ThemedText>
+          </View>
         </View>
       ) : null}
 
-      {/* Continue Section */}
       {continueItems.length > 0 ? (
         <View style={styles.section}>
-          <SectionHeader title="Continue Your Plan" />
+          <SectionHeader 
+            title="Continue Your Plan" 
+            actionText="View All"
+            onActionPress={() => navigation.navigate("Plan", { planId: todaysPlan?.id })}
+          />
           <HorizontalRail>
             {continueItems.map((item, index) => {
-              const exercise = getExercise(item.exerciseId);
+              const exercise = item.exercise;
               if (!exercise) return null;
               return (
                 <ThumbnailCard
@@ -181,7 +226,10 @@ export default function HomeScreen() {
                   subtitle={getDosageText(item)}
                   duration={exercise.duration}
                   onPress={() =>
-                    navigation.navigate("ExerciseDetail", { exerciseId: exercise.id })
+                    navigation.navigate("PlanItemDetail", { 
+                      planId: item.planId, 
+                      itemId: item.id 
+                    })
                   }
                   size="medium"
                   index={index}
@@ -192,7 +240,6 @@ export default function HomeScreen() {
         </View>
       ) : null}
 
-      {/* Recommended */}
       <View style={styles.section}>
         <SectionHeader
           title="Recommended For You"
@@ -216,7 +263,6 @@ export default function HomeScreen() {
         </HorizontalRail>
       </View>
 
-      {/* New Exercises */}
       <View style={styles.section}>
         <SectionHeader title="New This Week" />
         <HorizontalRail>
@@ -236,7 +282,6 @@ export default function HomeScreen() {
         </HorizontalRail>
       </View>
 
-      {/* By Body Area */}
       <View style={styles.section}>
         <SectionHeader
           title="Browse by Body Area"
@@ -281,13 +326,22 @@ const styles = StyleSheet.create({
   },
   planCard: {
     padding: Spacing.xl,
-    borderRadius: 16,
+    borderRadius: BorderRadius.card,
+  },
+  emptyPlanCard: {
+    padding: Spacing["2xl"],
+    borderRadius: BorderRadius.card,
+    alignItems: "center",
   },
   planHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
     marginBottom: Spacing.lg,
+  },
+  planTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
   },
   progressCircle: {
     width: 60,
