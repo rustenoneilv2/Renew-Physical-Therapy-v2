@@ -1,0 +1,161 @@
+# Renew Physical Therapy - Mobile App
+
+## Overview
+
+Renew Physical Therapy is a private, invite-only mobile application for physical therapy clinics. The app enables patients to access their prescribed exercise programs, communicate with their clinic, and manage their healthcare documents and payments.
+
+## Architecture
+
+### Frontend (Expo React Native)
+- **Framework**: Expo SDK with React Native and TypeScript
+- **Navigation**: React Navigation v7 with native stack and bottom tabs
+- **State Management**: React Query for server state, React Context for auth
+- **Styling**: React Native StyleSheet with custom theme system
+
+### Backend (Express.js)
+- **Framework**: Express.js with TypeScript
+- **Storage**: In-memory storage for MVP (ready for PostgreSQL)
+- **Authentication**: Magic link authentication (simulated in MVP)
+
+## Key Features
+
+### Authentication
+- Magic link email authentication (private, invite-only access)
+- Clinic code verification
+- JWT-based session management (stubbed in MVP)
+
+### Exercise Library
+- Browse exercises by body region (Neck, Shoulders, Back, Hips, Knees, Ankles, etc.)
+- Exercise details with video playback, cues, modifications, and contraindications
+- Search exercises by title or tags
+
+### Today's Plan
+- View assigned exercise plan with dosage (sets, reps, hold times)
+- Mark exercises as complete with progress tracking
+- Optional pain score and RPE recording
+
+### Messaging
+- Two-way messaging with clinic staff
+- Message status tracking (sent/delivered/read)
+
+### Profile & Account
+- Document uploads (insurance cards, IDs)
+- Appointment request submission
+- Copay payment processing (Stripe integration stub)
+
+## Project Structure
+
+```
+client/
+├── App.tsx                 # Root component with providers
+├── components/             # Reusable UI components
+│   ├── Button.tsx
+│   ├── Card.tsx
+│   ├── CategoryCard.tsx
+│   ├── EmptyState.tsx
+│   ├── ExerciseCard.tsx
+│   ├── Input.tsx
+│   ├── MessageBubble.tsx
+│   ├── ProfileRow.tsx
+│   └── ...
+├── constants/
+│   └── theme.ts           # Colors, spacing, typography
+├── contexts/
+│   └── AuthContext.tsx    # Authentication state
+├── data/
+│   └── mockData.ts        # Sample data for MVP
+├── hooks/
+│   ├── useTheme.ts
+│   └── useScreenOptions.ts
+├── navigation/
+│   ├── RootStackNavigator.tsx
+│   ├── MainTabNavigator.tsx
+│   └── ...Stack navigators
+├── screens/
+│   ├── LoginScreen.tsx
+│   ├── HomeScreen.tsx
+│   ├── LibraryScreen.tsx
+│   ├── SearchScreen.tsx
+│   ├── MessagesScreen.tsx
+│   ├── ProfileScreen.tsx
+│   └── ...
+└── lib/
+    └── query-client.ts    # API client configuration
+
+server/
+├── index.ts               # Express server setup
+├── routes.ts              # API endpoints
+└── templates/
+    └── landing-page.html  # QR code landing page
+```
+
+## Brand Colors
+
+- **Teal**: `#3CAE85` (primary actions)
+- **Orange**: `#C65200` (accents, completion states)
+- **Navy**: `#0D1B3A` (backgrounds)
+
+## Running the App
+
+### Development
+1. Backend runs on port 5000
+2. Expo dev server runs on port 8081
+3. Scan QR code with Expo Go to test on physical device
+
+### Demo Login
+- Email: any email
+- Clinic Code: `RENEW01`
+- Token: `demo123`
+
+## API Endpoints
+
+### Authentication
+- `POST /api/auth/request-link` - Request magic link
+- `POST /api/auth/exchange` - Exchange token for session
+- `GET /api/me` - Get current user
+
+### Exercises
+- `GET /api/categories` - List categories
+- `GET /api/exercises?category=&q=` - Search exercises
+- `GET /api/exercises/:id` - Get exercise details
+
+### Messaging
+- `GET /api/threads` - List message threads
+- `GET /api/threads/:id/messages` - Get messages
+- `POST /api/threads/:id/messages` - Send message
+
+### Appointments & Documents
+- `POST /api/appointment-requests` - Request appointment
+- `POST /api/documents/upload` - Upload document
+- `GET /api/documents` - List documents
+
+### Payments
+- `GET /api/copays` - List pending copays
+- `POST /api/payments/intent` - Create payment intent
+
+## User Preferences
+
+- Dark theme (navy background)
+- iOS 26 liquid glass design aesthetic
+- Feather icons for consistency
+- Haptic feedback on interactions
+
+## Recent Changes
+
+- Initial MVP implementation with full authentication flow
+- Exercise library with category browsing and search
+- Today's plan with completion tracking
+- Two-way messaging system
+- Document upload functionality
+- Copay payment UI (Stripe integration stub)
+
+## TODO / Future Enhancements
+
+- [ ] PostgreSQL database integration
+- [ ] Real Stripe payment processing
+- [ ] SendGrid/Mailgun email integration
+- [ ] Push notifications
+- [ ] Admin web panel (Next.js)
+- [ ] Video casting to TV
+- [ ] Health app integration (Apple Health, Google Fit)
+- [ ] Document retention policies
