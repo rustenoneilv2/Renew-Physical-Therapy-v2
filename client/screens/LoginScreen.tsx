@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { View, StyleSheet, Image, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
@@ -65,12 +64,6 @@ export default function LoginScreen({ navigation }: Props) {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
-      {/* Background Gradient */}
-      <LinearGradient
-        colors={["#0D1B3A", "#0A0D12"]}
-        style={StyleSheet.absoluteFill}
-      />
-
       <KeyboardAwareScrollViewCompat
         style={styles.scrollView}
         contentContainerStyle={[
@@ -83,19 +76,10 @@ export default function LoginScreen({ navigation }: Props) {
       >
         <View style={styles.header}>
           <Image
-            source={require("../../assets/images/icon.png")}
+            source={require("../../assets/images/logo.jpg")}
             style={styles.logo}
             resizeMode="contain"
           />
-          <ThemedText type="hero" style={styles.title}>
-            Renew PT
-          </ThemedText>
-          <ThemedText
-            type="body"
-            style={[styles.subtitle, { color: theme.textSecondary }]}
-          >
-            Physical Therapy, Reimagined
-          </ThemedText>
         </View>
 
         <View style={styles.form}>
@@ -211,15 +195,9 @@ const styles = StyleSheet.create({
     marginBottom: Spacing["5xl"],
   },
   logo: {
-    width: 100,
-    height: 100,
+    width: 200,
+    height: 140,
     marginBottom: Spacing.lg,
-  },
-  title: {
-    marginBottom: Spacing.xs,
-  },
-  subtitle: {
-    textAlign: "center",
   },
   form: {
     flex: 1,
