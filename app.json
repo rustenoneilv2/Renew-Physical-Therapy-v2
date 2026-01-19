@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "Renew Physical Therapy",
+    "name": "Renew Physical Therapy & Pilates",
     "slug": "renew-physical-therapy",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo.jpg",
     "scheme": "renewpt",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
@@ -14,8 +14,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0D1B3A",
-        "foregroundImage": "./assets/images/icon.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/images/logo.jpg"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -23,18 +23,18 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/logo.jpg"
     },
     "plugins": [
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "image": "./assets/images/logo.jpg",
+          "imageWidth": 250,
           "resizeMode": "contain",
-          "backgroundColor": "#0D1B3A",
+          "backgroundColor": "#FFFFFF",
           "dark": {
-            "backgroundColor": "#0D1B3A"
+            "backgroundColor": "#FFFFFF"
           }
         }
       ],

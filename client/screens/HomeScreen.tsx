@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, ScrollView, Pressable, RefreshControl, StyleSheet } from "react-native";
+import { View, ScrollView, Pressable, RefreshControl, StyleSheet, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -17,6 +17,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+const logoImage = require("../assets/images/logo.jpg");
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -133,6 +135,14 @@ export default function HomeScreen() {
         />
       }
     >
+      <View style={styles.brandHeader}>
+        <Image 
+          source={logoImage}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      </View>
+
       <View style={styles.welcome}>
         <ThemedText type="body" style={{ color: theme.textSecondary }}>
           Welcome back,
@@ -316,6 +326,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {},
+  brandHeader: {
+    alignItems: "center",
+    paddingHorizontal: Spacing.screenPadding,
+    marginBottom: Spacing.lg,
+  },
+  logo: {
+    width: 180,
+    height: 100,
+  },
   welcome: {
     paddingHorizontal: Spacing.screenPadding,
     marginBottom: Spacing["2xl"],
