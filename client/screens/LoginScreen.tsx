@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Image, Alert, Pressable, ActivityIndicator } from "react-native";
+import { View, StyleSheet, Image, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
@@ -63,135 +64,141 @@ export default function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <KeyboardAwareScrollViewCompat
-      style={[styles.container, { backgroundColor: theme.backgroundRoot }]}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + Spacing["4xl"], paddingBottom: insets.bottom + Spacing["2xl"] },
-      ]}
-    >
-      <View style={styles.header}>
-        <Image
-          source={require("../../assets/images/icon.png")}
-          style={styles.logo}
-          resizeMode="contain"
-        />
-        <ThemedText type="h1" style={styles.title}>
-          Renew PT
-        </ThemedText>
-        <ThemedText
-          type="body"
-          style={[styles.subtitle, { color: theme.textSecondary }]}
-        >
-          Physical Therapy, Reimagined
-        </ThemedText>
-      </View>
+    <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
+      {/* Background Gradient */}
+      <LinearGradient
+        colors={["#0D1B3A", "#0A0D12"]}
+        style={StyleSheet.absoluteFill}
+      />
 
-      <View style={styles.form}>
-        {!showTokenInput ? (
-          <>
-            <Input
-              label="Email"
-              placeholder="you@email.com"
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-            />
-            <Input
-              label="Clinic Code"
-              placeholder="RENEW01"
-              value={clinicCode}
-              onChangeText={setClinicCode}
-              autoCapitalize="characters"
-            />
-            <Button onPress={handleRequestLink} disabled={isLoading}>
-              {isLoading ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                "Request Login Link"
-              )}
-            </Button>
-          </>
-        ) : (
-          <>
-            <ThemedText
-              type="body"
-              style={[styles.tokenInfo, { color: theme.textSecondary }]}
-            >
-              Enter the token from your email (or use "demo123" for demo)
-            </ThemedText>
-            <Input
-              label="Login Token"
-              placeholder="demo123"
-              value={token}
-              onChangeText={setToken}
-              autoCapitalize="none"
-            />
-            <Button onPress={handleVerifyToken} disabled={isLoading}>
-              {isLoading ? (
-                <ActivityIndicator color="#FFFFFF" size="small" />
-              ) : (
-                "Verify & Sign In"
-              )}
-            </Button>
-            <Pressable
-              onPress={() => {
-                setShowTokenInput(false);
-                setStatusMessage("");
-              }}
-              style={styles.backLink}
-            >
-              <ThemedText type="link" style={{ color: BrandColors.teal }}>
-                Request a new link
-              </ThemedText>
-            </Pressable>
-          </>
-        )}
-
-        {statusMessage ? (
-          <View
-            style={[
-              styles.statusContainer,
-              {
-                backgroundColor: statusMessage.includes("Check")
-                  ? BrandColors.teal + "20"
-                  : theme.error + "20",
-              },
-            ]}
+      <KeyboardAwareScrollViewCompat
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.content,
+          { 
+            paddingTop: insets.top + Spacing["5xl"], 
+            paddingBottom: insets.bottom + Spacing["2xl"] 
+          },
+        ]}
+      >
+        <View style={styles.header}>
+          <Image
+            source={require("../../assets/images/icon.png")}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+          <ThemedText type="hero" style={styles.title}>
+            Renew PT
+          </ThemedText>
+          <ThemedText
+            type="body"
+            style={[styles.subtitle, { color: theme.textSecondary }]}
           >
-            <ThemedText
-              type="small"
+            Physical Therapy, Reimagined
+          </ThemedText>
+        </View>
+
+        <View style={styles.form}>
+          {!showTokenInput ? (
+            <>
+              <Input
+                label="Email Address"
+                placeholder="you@email.com"
+                value={email}
+                onChangeText={setEmail}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoComplete="email"
+              />
+              <Input
+                label="Clinic Code"
+                placeholder="RENEW01"
+                value={clinicCode}
+                onChangeText={setClinicCode}
+                autoCapitalize="characters"
+              />
+              <Button onPress={handleRequestLink} loading={isLoading}>
+                Request Login Link
+              </Button>
+            </>
+          ) : (
+            <>
+              <View style={styles.tokenInfo}>
+                <ThemedText
+                  type="body"
+                  style={{ color: theme.textSecondary, textAlign: "center" }}
+                >
+                  Check your email for a login link, or enter "demo123" to continue
+                </ThemedText>
+              </View>
+              <Input
+                label="Login Token"
+                placeholder="demo123"
+                value={token}
+                onChangeText={setToken}
+                autoCapitalize="none"
+              />
+              <Button onPress={handleVerifyToken} loading={isLoading}>
+                Sign In
+              </Button>
+              <Pressable
+                onPress={() => {
+                  setShowTokenInput(false);
+                  setStatusMessage("");
+                }}
+                style={styles.backLink}
+              >
+                <ThemedText type="link" style={{ color: BrandColors.teal }}>
+                  Request a new link
+                </ThemedText>
+              </Pressable>
+            </>
+          )}
+
+          {statusMessage ? (
+            <View
               style={[
-                styles.statusText,
+                styles.statusContainer,
                 {
-                  color: statusMessage.includes("Check")
-                    ? BrandColors.teal
-                    : theme.error,
+                  backgroundColor: statusMessage.includes("Check")
+                    ? "rgba(60, 174, 133, 0.15)"
+                    : "rgba(255, 82, 82, 0.15)",
                 },
               ]}
             >
-              {statusMessage}
-            </ThemedText>
-          </View>
-        ) : null}
-      </View>
+              <ThemedText
+                type="small"
+                style={{
+                  color: statusMessage.includes("Check")
+                    ? BrandColors.teal
+                    : theme.error,
+                  textAlign: "center",
+                }}
+              >
+                {statusMessage}
+              </ThemedText>
+            </View>
+          ) : null}
+        </View>
 
-      <View style={styles.footer}>
-        <ThemedText
-          type="caption"
-          style={[styles.footerText, { color: theme.textTertiary }]}
-        >
-          Private, invite-only access
-        </ThemedText>
-      </View>
-    </KeyboardAwareScrollViewCompat>
+        <View style={styles.footer}>
+          <ThemedText
+            type="caption"
+            style={{ color: theme.textMuted, textAlign: "center" }}
+          >
+            Private, invite-only access for clinic patients
+          </ThemedText>
+        </View>
+      </KeyboardAwareScrollViewCompat>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    flex: 1,
+  },
+  scrollView: {
     flex: 1,
   },
   content: {
@@ -200,7 +207,7 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    marginBottom: Spacing["4xl"],
+    marginBottom: Spacing["5xl"],
   },
   logo: {
     width: 100,
@@ -217,8 +224,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   tokenInfo: {
-    textAlign: "center",
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.xl,
   },
   backLink: {
     alignSelf: "center",
@@ -226,18 +232,11 @@ const styles = StyleSheet.create({
     padding: Spacing.sm,
   },
   statusContainer: {
-    marginTop: Spacing.lg,
+    marginTop: Spacing.xl,
     padding: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-  },
-  statusText: {
-    textAlign: "center",
+    borderRadius: BorderRadius.card,
   },
   footer: {
-    alignItems: "center",
-    marginTop: Spacing["2xl"],
-  },
-  footerText: {
-    textAlign: "center",
+    marginTop: Spacing["3xl"],
   },
 });

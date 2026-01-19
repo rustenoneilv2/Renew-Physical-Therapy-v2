@@ -1,6 +1,7 @@
 import React from "react";
 import { View, StyleSheet, Pressable } from "react-native";
 import { Feather } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
@@ -26,6 +27,9 @@ export function ProfileRow({
 
   const iconColor = destructive ? theme.error : BrandColors.teal;
   const textColor = destructive ? theme.error : theme.text;
+  const gradientColors: [string, string] = destructive 
+    ? ["rgba(255, 82, 82, 0.15)", "rgba(255, 82, 82, 0.08)"]
+    : ["rgba(60, 174, 133, 0.15)", "rgba(60, 174, 133, 0.08)"];
 
   return (
     <Pressable
@@ -33,13 +37,18 @@ export function ProfileRow({
       disabled={!onPress}
       style={({ pressed }) => [
         styles.container,
-        { backgroundColor: theme.backgroundDefault },
-        pressed && onPress && { opacity: 0.8 },
+        { backgroundColor: theme.backgroundSecondary },
+        pressed && onPress && { opacity: 0.8, transform: [{ scale: 0.99 }] },
       ]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: iconColor + "20" }]}>
+      <LinearGradient
+        colors={gradientColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={styles.iconContainer}
+      >
         <Feather name={icon} size={20} color={iconColor} />
-      </View>
+      </LinearGradient>
       <View style={styles.content}>
         <ThemedText type="body" style={{ color: textColor }}>
           {label}
@@ -47,7 +56,7 @@ export function ProfileRow({
         {value ? (
           <ThemedText
             type="small"
-            style={[styles.value, { color: theme.textSecondary }]}
+            style={{ color: theme.textTertiary, marginTop: 2 }}
           >
             {value}
           </ThemedText>
@@ -61,7 +70,7 @@ export function ProfileRow({
         </View>
       ) : null}
       {onPress ? (
-        <Feather name="chevron-right" size={20} color={theme.textTertiary} />
+        <Feather name="chevron-right" size={20} color={theme.textMuted} />
       ) : null}
     </Pressable>
   );
@@ -72,7 +81,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: Spacing.lg,
-    borderRadius: BorderRadius.md,
+    borderRadius: BorderRadius.card,
     marginBottom: Spacing.sm,
   },
   iconContainer: {
@@ -85,9 +94,6 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-  },
-  value: {
-    marginTop: 2,
   },
   badge: {
     minWidth: 22,

@@ -28,7 +28,7 @@ export function Input({
   return (
     <View style={[styles.container, containerStyle]}>
       {label ? (
-        <ThemedText type="small" style={styles.label}>
+        <ThemedText type="small" style={[styles.label, { color: theme.textSecondary }]}>
           {label}
         </ThemedText>
       ) : null}
@@ -36,7 +36,7 @@ export function Input({
         style={[
           styles.input,
           {
-            backgroundColor: theme.backgroundDefault,
+            backgroundColor: theme.backgroundSecondary,
             color: theme.text,
             borderColor: error ? theme.error : "transparent",
           },
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   input: {
     height: Spacing.inputHeight,
     paddingHorizontal: Spacing.lg,
-    borderRadius: BorderRadius.sm,
+    borderRadius: BorderRadius.button,
     fontSize: 16,
     borderWidth: 2,
   },

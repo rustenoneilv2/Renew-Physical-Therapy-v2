@@ -1,0 +1,32 @@
+The functionality is fine, but the UI/UX is NOT acceptable — it does not resemble the Alo Moves experience at all. I need you to refactor the MOBILE APP UI to match Alo Moves’ layout patterns and visual style (dark, premium, thumbnail-first, minimal chrome). Do NOT change backend behavior. Focus on screens + components.
+
+GOAL: Make the Home and Library feel like Alo Moves:
+- Dark theme with premium spacing, soft shadows, rounded cards (16–24 radius)
+- Thumbnail-first content tiles (2-column grid), with category chips and curated rows
+- “Featured” hero carousel at top of Home (horizontal scroll with large cards)
+- Sections on Home: Continue, Recommended, New, By Body Area (each horizontal)
+- Library: Category chips at top, then grid of exercises with thumbnails
+- Search: search bar at top + filter chips + results list/grid
+- Exercise Detail: large video poster/thumbnail, play button, metadata row (duration, difficulty, equipment), description/cues, and “Add to Plan” CTA
+- Persistent mini-player behavior (at least a sticky bar when video playing) OR a clearly defined player screen with smooth transitions.
+
+REQUIREMENTS
+1) Implement a design system:
+   - central theme file with colors, typography scale, spacing, radii
+   - reusable components: AppHeader, Chip, SectionHeader, ThumbnailCard, HorizontalRail, HeroCarousel, BottomTab styling
+2) Use my brand colors as accents:
+   - teal 3CAE85_13CAE85_1 (primary)
+   - orange C65200_1C65200_1 (secondary highlights)
+   - navy 0D1B3A_10D1B3A_1 (subtle)
+3) Add realistic placeholder thumbnails:
+   - If we don’t have images, generate placeholder gradients or use local placeholder images in assets so the grid looks like a real streaming fitness app.
+4) Use React Navigation transitions that feel modern (card style, subtle animations).
+5) Update ONLY mobile UI code under /apps/mobile. Keep routes and API calls intact.
+6) Provide before/after screenshots or a clear description of how each tab now matches Alo Moves patterns.
+
+DELIVERABLES
+- A UI refactor PR-style output: list of files changed + key new components
+- Updated HomeScreen, LibraryScreen, SearchScreen, ExerciseDetailScreen with the above layout
+- The app should look “Alo-like” immediately on launch (even with placeholder content)
+
+Start by redesigning Home and Library first, then Search and Exercise Detail. If you need to add a new “ExerciseDetailScreen” route, do it. Keep it clean and minimal.

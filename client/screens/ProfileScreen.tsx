@@ -5,6 +5,7 @@ import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { ThemedText } from "@/components/ThemedText";
@@ -51,37 +52,34 @@ export default function ProfileScreen() {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.xl,
-          paddingBottom: tabBarHeight + Spacing.xl,
+          paddingTop: headerHeight + Spacing.lg,
+          paddingBottom: tabBarHeight + Spacing["3xl"],
         },
       ]}
       scrollIndicatorInsets={{ bottom: insets.bottom }}
+      showsVerticalScrollIndicator={false}
     >
-      <View
-        style={[
-          styles.userCard,
-          { backgroundColor: theme.backgroundDefault },
-        ]}
-      >
-        <View
-          style={[
-            styles.avatarContainer,
-            { backgroundColor: BrandColors.teal + "20" },
-          ]}
+      {/* User Card */}
+      <View style={styles.userCard}>
+        <LinearGradient
+          colors={["#1a4a3a", "#0d2820"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.avatarContainer}
         >
-          <ThemedText type="h1" style={{ color: BrandColors.teal }}>
+          <ThemedText type="h1" style={{ color: "#FFFFFF" }}>
             {user?.name?.charAt(0) || "P"}
           </ThemedText>
-        </View>
+        </LinearGradient>
         <View style={styles.userInfo}>
-          <ThemedText type="h3">{user?.name || "Patient"}</ThemedText>
+          <ThemedText type="h2">{user?.name || "Patient"}</ThemedText>
           <ThemedText
             type="small"
             style={{ color: theme.textSecondary, marginTop: Spacing.xs }}
           >
             {user?.email || "patient@example.com"}
           </ThemedText>
-          <View style={styles.clinicBadge}>
+          <View style={[styles.clinicBadge, { backgroundColor: theme.cardBackground }]}>
             <ThemedText
               type="caption"
               style={{ color: BrandColors.teal }}
@@ -92,12 +90,13 @@ export default function ProfileScreen() {
         </View>
       </View>
 
+      {/* Account Section */}
       <View style={styles.section}>
         <ThemedText
-          type="small"
-          style={[styles.sectionTitle, { color: theme.textSecondary }]}
+          type="caption"
+          style={[styles.sectionTitle, { color: theme.textTertiary }]}
         >
-          Account
+          ACCOUNT
         </ThemedText>
         <ProfileRow
           icon="file-text"
@@ -118,12 +117,13 @@ export default function ProfileScreen() {
         />
       </View>
 
+      {/* Settings Section */}
       <View style={styles.section}>
         <ThemedText
-          type="small"
-          style={[styles.sectionTitle, { color: theme.textSecondary }]}
+          type="caption"
+          style={[styles.sectionTitle, { color: theme.textTertiary }]}
         >
-          Settings
+          SETTINGS
         </ThemedText>
         <ProfileRow
           icon="log-out"
@@ -141,19 +141,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.screenPadding,
   },
   userCard: {
     flexDirection: "row",
     alignItems: "center",
-    padding: Spacing.lg,
-    borderRadius: BorderRadius.md,
-    marginBottom: Spacing["2xl"],
+    marginBottom: Spacing.sectionGap,
   },
   avatarContainer: {
-    width: 64,
-    height: 64,
-    borderRadius: BorderRadius.md,
+    width: 72,
+    height: 72,
+    borderRadius: BorderRadius.lg,
     alignItems: "center",
     justifyContent: "center",
     marginRight: Spacing.lg,
@@ -162,15 +160,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   clinicBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.xs,
+    borderRadius: BorderRadius.xs,
     marginTop: Spacing.sm,
   },
   section: {
-    marginBottom: Spacing.lg,
+    marginBottom: Spacing.sectionGap,
   },
   sectionTitle: {
-    marginBottom: Spacing.sm,
+    marginBottom: Spacing.md,
     marginLeft: Spacing.xs,
-    textTransform: "uppercase",
     letterSpacing: 1,
   },
 });

@@ -1,18 +1,24 @@
 import React, { useState, useCallback } from "react";
-import { View, FlatList, RefreshControl, StyleSheet } from "react-native";
+import { View, ScrollView, FlatList, RefreshControl, StyleSheet, Dimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { CategoryCard } from "@/components/CategoryCard";
-import { EmptyState } from "@/components/EmptyState";
+import { Chip } from "@/components/Chip";
+import { SectionHeader } from "@/components/SectionHeader";
+import { HorizontalRail } from "@/components/HorizontalRail";
+import { ThumbnailCard } from "@/components/ThumbnailCard";
+import { CategoryChip } from "@/components/CategoryChip";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BrandColors } from "@/constants/theme";
-import { categories, type Category } from "@/data/mockData";
+import { categories, exercises, type Category, type Exercise } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
@@ -21,6 +27,7 @@ export default function LibraryScreen() {
   const { theme } = useTheme();
   const navigation = useNavigation<NavigationProp>();
 
+  const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const onRefresh = useCallback(async () => {
@@ -29,56 +36,108 @@ export default function LibraryScreen() {
     setRefreshing(false);
   }, []);
 
-  const renderItem = ({ item, index }: { item: Category; index: number }) => {
+  const filters = ["All", "Beginner", "Intermediate", "Advanced", "Quick", "Recovery"];
+
+  const filteredExercises = selectedFilter && selectedFilter !== "All"
+    ? exercises.filter((ex) => {
+        if (selectedFilter === "Quick") return ex.duration.includes("2") || ex.duration.includes("3");
+        if (selectedFilter === "Recovery") return ex.tags.includes("recovery");
+        return ex.difficulty === selectedFilter;
+      })
+    : exercises;
+
+  const renderExerciseItem = ({ item, index }: { item: Exercise; index: number }) => {
     const isLeft = index % 2 === 0;
     return (
-      <View style={[styles.cardWrapper, isLeft ? styles.leftCard : styles.rightCard]}>
-        <CategoryCard
-          category={item}
-          onPress={() =>
-            navigation.navigate("ExerciseList", {
-              categoryId: item.id,
-              categoryName: item.name,
-            })
-          }
+      <View style={[styles.gridItem, isLeft ? styles.gridLeft : styles.gridRight]}>
+        <ThumbnailCard
+          title={item.title}
+          subtitle={categories.find((c) => c.id === item.categoryId)?.name}
+          duration={item.duration}
+          difficulty={item.difficulty}
+          onPress={() => navigation.navigate("ExerciseDetail", { exerciseId: item.id })}
+          size="medium"
+          index={index}
         />
       </View>
     );
   };
 
-  const renderEmpty = () => (
-    <EmptyState
-      image={require("../../assets/images/empty-library.png")}
-      title="No Categories"
-      message="Exercise categories will appear here."
-    />
-  );
-
   return (
-    <FlatList
-      style={[styles.container, { backgroundColor: theme.backgroundRoot }]}
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingTop: headerHeight + Spacing.xl,
-          paddingBottom: tabBarHeight + Spacing.xl,
-        },
-        categories.length === 0 && styles.emptyContent,
-      ]}
-      scrollIndicatorInsets={{ bottom: insets.bottom }}
-      data={categories}
-      keyExtractor={(item) => item.id}
-      renderItem={renderItem}
-      numColumns={2}
-      ListEmptyComponent={renderEmpty}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={onRefresh}
-          tintColor={BrandColors.teal}
-        />
-      }
-    />
+    <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
+      {/* Filter Chips */}
+      <View
+        style={[
+          styles.filterContainer,
+          { paddingTop: headerHeight + Spacing.md },
+        ]}
+      >
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterScroll}
+        >
+          {filters.map((filter) => (
+            <Chip
+              key={filter}
+              label={filter}
+              selected={selectedFilter === filter || (filter === "All" && !selectedFilter)}
+              onPress={() => setSelectedFilter(filter === "All" ? null : filter)}
+            />
+          ))}
+        </ScrollView>
+      </View>
+
+      <FlatList
+        data={filteredExercises}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        renderItem={renderExerciseItem}
+        contentContainerStyle={[
+          styles.gridContent,
+          { paddingBottom: tabBarHeight + Spacing["3xl"] },
+        ]}
+        scrollIndicatorInsets={{ bottom: insets.bottom }}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <>
+            {/* Categories Section */}
+            <View style={styles.categoriesSection}>
+              <SectionHeader title="Body Regions" />
+              <View style={styles.categoriesGrid}>
+                {categories.map((category, index) => (
+                  <CategoryChip
+                    key={category.id}
+                    id={category.id}
+                    name={category.name}
+                    exerciseCount={category.exerciseCount}
+                    onPress={() =>
+                      navigation.navigate("ExerciseList", {
+                        categoryId: category.id,
+                        categoryName: category.name,
+                      })
+                    }
+                    index={index}
+                  />
+                ))}
+              </View>
+            </View>
+
+            {/* All Exercises Header */}
+            <View style={styles.allExercisesHeader}>
+              <SectionHeader title="All Exercises" />
+            </View>
+          </>
+        }
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={BrandColors.teal}
+          />
+        }
+      />
+    </View>
   );
 }
 
@@ -86,20 +145,39 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
-    paddingHorizontal: Spacing.md,
+  filterContainer: {
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255, 255, 255, 0.06)",
+    paddingBottom: Spacing.md,
   },
-  emptyContent: {
-    flexGrow: 1,
+  filterScroll: {
+    paddingHorizontal: Spacing.screenPadding,
   },
-  cardWrapper: {
-    flex: 1,
-    maxWidth: "50%",
+  categoriesSection: {
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.lg,
   },
-  leftCard: {
-    paddingRight: Spacing.xs,
+  categoriesGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    paddingHorizontal: Spacing.screenPadding,
+    gap: Spacing.sm,
   },
-  rightCard: {
-    paddingLeft: Spacing.xs,
+  allExercisesHeader: {
+    marginTop: Spacing.lg,
+    marginBottom: Spacing.sm,
+  },
+  gridContent: {
+    paddingHorizontal: Spacing.screenPadding,
+  },
+  gridItem: {
+    width: (SCREEN_WIDTH - 52) / 2,
+    marginBottom: Spacing.lg,
+  },
+  gridLeft: {
+    marginRight: Spacing.md / 2,
+  },
+  gridRight: {
+    marginLeft: Spacing.md / 2,
   },
 });

@@ -11,13 +11,17 @@ interface UseScreenOptionsParams {
 export function useScreenOptions({
   transparent = true,
 }: UseScreenOptionsParams = {}): NativeStackNavigationOptions {
-  const { theme, isDark } = useTheme();
+  const { theme } = useTheme();
 
   return {
     headerTitleAlign: "center",
     headerTransparent: transparent,
-    headerBlurEffect: isDark ? "dark" : "light",
+    headerBlurEffect: "dark",
     headerTintColor: theme.text,
+    headerTitleStyle: {
+      fontWeight: "600",
+      fontSize: 17,
+    },
     headerStyle: {
       backgroundColor: Platform.select({
         ios: undefined,
@@ -31,5 +35,6 @@ export function useScreenOptions({
     contentStyle: {
       backgroundColor: theme.backgroundRoot,
     },
+    animation: "slide_from_right",
   };
 }

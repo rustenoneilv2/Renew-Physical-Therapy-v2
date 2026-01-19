@@ -1,61 +1,111 @@
 import React, { useState, useMemo } from "react";
-import { View, FlatList, StyleSheet, TextInput } from "react-native";
+import { View, FlatList, StyleSheet, TextInput, Dimensions, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
-import { ExerciseCard } from "@/components/ExerciseCard";
+import { Chip } from "@/components/Chip";
+import { ThumbnailCard } from "@/components/ThumbnailCard";
 import { EmptyState } from "@/components/EmptyState";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
-import { exercises, type Exercise } from "@/data/mockData";
+import { exercises, categories, type Exercise } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+const { width: SCREEN_WIDTH } = Dimensions.get("window");
+
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const { theme } = useTheme();
   const navigation = useNavigation<NavigationProp>();
 
   const [query, setQuery] = useState("");
+  const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
+
+  const filters = ["All", "Beginner", "Intermediate", "Advanced"];
 
   const filteredExercises = useMemo(() => {
-    if (!query.trim()) return [];
-    const lowerQuery = query.toLowerCase();
-    return exercises.filter(
-      (ex) =>
-        ex.title.toLowerCase().includes(lowerQuery) ||
-        ex.tags.some((tag) => tag.toLowerCase().includes(lowerQuery))
-    );
-  }, [query]);
+    let results = exercises;
 
-  const renderItem = ({ item }: { item: Exercise }) => (
-    <ExerciseCard
-      exercise={item}
-      onPress={() =>
-        navigation.navigate("ExerciseDetail", { exerciseId: item.id })
-      }
-    />
-  );
+    if (query.trim()) {
+      const lowerQuery = query.toLowerCase();
+      results = results.filter(
+        (ex) =>
+          ex.title.toLowerCase().includes(lowerQuery) ||
+          ex.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)) ||
+          categories.find((c) => c.id === ex.categoryId)?.name.toLowerCase().includes(lowerQuery)
+      );
+    }
+
+    if (selectedFilter && selectedFilter !== "All") {
+      results = results.filter((ex) => ex.difficulty === selectedFilter);
+    }
+
+    return results;
+  }, [query, selectedFilter]);
+
+  const popularTags = ["back pain", "mobility", "recovery", "posture", "strength", "flexibility"];
+
+  const renderItem = ({ item, index }: { item: Exercise; index: number }) => {
+    const isLeft = index % 2 === 0;
+    return (
+      <View style={[styles.gridItem, isLeft ? styles.gridLeft : styles.gridRight]}>
+        <ThumbnailCard
+          title={item.title}
+          subtitle={categories.find((c) => c.id === item.categoryId)?.name}
+          duration={item.duration}
+          difficulty={item.difficulty}
+          onPress={() => navigation.navigate("ExerciseDetail", { exerciseId: item.id })}
+          size="medium"
+          index={index}
+        />
+      </View>
+    );
+  };
 
   const renderEmpty = () => {
     if (!query.trim()) {
       return (
-        <EmptyState
-          image={require("../../assets/images/empty-search.png")}
-          title="Search Exercises"
-          message="Search by exercise name or tag (e.g., 'back pain', 'mobility')"
-        />
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIcon}>
+            <Feather name="search" size={48} color={theme.textMuted} />
+          </View>
+          <ThemedText type="h3" style={styles.emptyTitle}>
+            Search Exercises
+          </ThemedText>
+          <ThemedText
+            type="body"
+            style={[styles.emptyText, { color: theme.textSecondary }]}
+          >
+            Find exercises by name, body region, or tag
+          </ThemedText>
+
+          <View style={styles.popularSection}>
+            <ThemedText type="small" style={[styles.popularLabel, { color: theme.textTertiary }]}>
+              POPULAR SEARCHES
+            </ThemedText>
+            <View style={styles.popularTags}>
+              {popularTags.map((tag) => (
+                <Chip
+                  key={tag}
+                  label={tag}
+                  onPress={() => setQuery(tag)}
+                />
+              ))}
+            </View>
+          </View>
+        </View>
       );
     }
+
     return (
       <View style={styles.noResults}>
+        <Feather name="search" size={48} color={theme.textMuted} />
         <ThemedText type="h3" style={styles.noResultsTitle}>
           No Results
         </ThemedText>
@@ -71,19 +121,17 @@ export default function SearchScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
+      {/* Search Bar */}
       <View
         style={[
           styles.searchContainer,
-          {
-            paddingTop: headerHeight + Spacing.lg,
-            backgroundColor: theme.backgroundRoot,
-          },
+          { paddingTop: insets.top + Spacing.lg },
         ]}
       >
         <View
           style={[
             styles.searchInputContainer,
-            { backgroundColor: theme.backgroundDefault },
+            { backgroundColor: theme.backgroundSecondary },
           ]}
         >
           <Feather name="search" size={20} color={theme.textTertiary} />
@@ -106,19 +154,49 @@ export default function SearchScreen() {
           ) : null}
         </View>
       </View>
+
+      {/* Filter Chips */}
+      <View style={styles.filterContainer}>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.filterScroll}
+        >
+          {filters.map((filter) => (
+            <Chip
+              key={filter}
+              label={filter}
+              selected={selectedFilter === filter || (filter === "All" && !selectedFilter)}
+              onPress={() => setSelectedFilter(filter === "All" ? null : filter)}
+            />
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Results */}
       <FlatList
-        style={styles.list}
+        data={query.trim() || selectedFilter ? filteredExercises : []}
+        keyExtractor={(item) => item.id}
+        numColumns={2}
+        renderItem={renderItem}
         contentContainerStyle={[
           styles.listContent,
-          { paddingBottom: tabBarHeight + Spacing.xl },
-          filteredExercises.length === 0 && styles.emptyContent,
+          { paddingBottom: tabBarHeight + Spacing["3xl"] },
+          filteredExercises.length === 0 && styles.emptyListContent,
         ]}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
-        data={filteredExercises}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
         ListEmptyComponent={renderEmpty}
         keyboardDismissMode="on-drag"
+        ListHeaderComponent={
+          query.trim() || selectedFilter ? (
+            <View style={styles.resultsHeader}>
+              <ThemedText type="small" style={{ color: theme.textTertiary }}>
+                {filteredExercises.length} {filteredExercises.length === 1 ? "result" : "results"}
+              </ThemedText>
+            </View>
+          ) : null
+        }
       />
     </View>
   );
@@ -129,30 +207,85 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   searchContainer: {
-    paddingHorizontal: Spacing.lg,
+    paddingHorizontal: Spacing.screenPadding,
     paddingBottom: Spacing.md,
   },
   searchInputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    height: 48,
+    height: 52,
     paddingHorizontal: Spacing.lg,
-    borderRadius: BorderRadius.sm,
-    gap: Spacing.sm,
+    borderRadius: BorderRadius.button,
+    gap: Spacing.md,
   },
   searchInput: {
     flex: 1,
     fontSize: 16,
   },
-  list: {
-    flex: 1,
+  filterContainer: {
+    paddingBottom: Spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: "rgba(255, 255, 255, 0.06)",
+  },
+  filterScroll: {
+    paddingHorizontal: Spacing.screenPadding,
   },
   listContent: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.md,
+    paddingHorizontal: Spacing.screenPadding,
+    paddingTop: Spacing.lg,
   },
-  emptyContent: {
+  emptyListContent: {
     flexGrow: 1,
+  },
+  gridItem: {
+    width: (SCREEN_WIDTH - 52) / 2,
+    marginBottom: Spacing.lg,
+  },
+  gridLeft: {
+    marginRight: Spacing.md / 2,
+  },
+  gridRight: {
+    marginLeft: Spacing.md / 2,
+  },
+  resultsHeader: {
+    marginBottom: Spacing.md,
+  },
+  emptyState: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: Spacing["3xl"],
+  },
+  emptyIcon: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    backgroundColor: "rgba(255, 255, 255, 0.06)",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing["2xl"],
+  },
+  emptyTitle: {
+    marginBottom: Spacing.sm,
+  },
+  emptyText: {
+    textAlign: "center",
+    marginBottom: Spacing["3xl"],
+  },
+  popularSection: {
+    width: "100%",
+  },
+  popularLabel: {
+    marginBottom: Spacing.md,
+    textTransform: "uppercase",
+    letterSpacing: 1,
+    textAlign: "center",
+  },
+  popularTags: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
+    gap: Spacing.sm,
   },
   noResults: {
     flex: 1,
@@ -161,6 +294,7 @@ const styles = StyleSheet.create({
     padding: Spacing["3xl"],
   },
   noResultsTitle: {
+    marginTop: Spacing.lg,
     marginBottom: Spacing.sm,
   },
   noResultsText: {
