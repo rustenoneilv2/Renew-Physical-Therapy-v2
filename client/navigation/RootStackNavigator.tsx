@@ -105,7 +105,7 @@ export default function RootStackNavigator() {
             name="Payments"
             component={PaymentsScreen}
             options={{
-              headerTitle: "Copay Payments",
+              headerTitle: "Account Balance",
             }}
           />
           <Stack.Screen
