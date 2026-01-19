@@ -1,0 +1,127 @@
+You are a senior full-stack engineer. Build an MVP for a private, invite-only mobile app for a Physical Therapy clinic that runs on iOS and Android using Expo (React Native + TypeScript), and a backend API using NestJS (TypeScript) + Postgres + Prisma. Use a monorepo with these folders:
+
+/apps/mobile         (Expo app)
+/apps/admin          (Next.js admin web panel - minimal but working)
+/packages/api        (NestJS backend)
+/packages/db         (Prisma schema + migrations)
+
+/README.md           setup + run instructions
+
+PRODUCT REQUIREMENTS
+App name: "Renew Physical Therapy"
+Brand palette:
+- teal 3CAE85_1
+- orange C65200_1
+- navy 0D1B3A_1
+Use a clean dark theme similar in structure to Alo Moves: thumbnail-first library, categories, strong search, details screen, and a persistent video player experience. Use simple icons or text labels.
+
+ACCESS MODEL (PRIVATE)
+- App should be inaccessible to the public: users must be invited by clinic staff/admin.
+- Login uses magic link to email.
+- Admin creates patient user with email (username) and assigns them to a clinic.
+- Patient requests login link by entering Email + Clinic Code.
+- Backend generates a single-use, short-lived token and sends an email link that deep-links into the app (in MVP, print the link to server logs; include a clean email provider interface with a stub for SendGrid/Mailgun later).
+- Use deep link scheme: renewpt://auth?token=...
+
+MULTI-TENANT (COOKIE CUTTER FOR MANY CLINICS)
+- Support multiple clinics ("tenants") with clinic_id on all relevant records.
+- Each clinic has code, name, and branding fields (logo URL optional).
+- Roles: PATIENT, STAFF, ADMIN, SUPER_ADMIN.
+- Ensure API authorization enforces clinic isolation.
+
+CORE FEATURES (MVP)
+MOBILE (Expo):
+1) Tabs: Home, Library, Search, Messages, Profile.
+2) Library:
+   - Browse by body region categories (Neck, Shoulders, Back, Hips, Knees, Ankles, etc).
+   - Exercise list cards with thumbnail placeholder, title, duration, difficulty.
+   - Exercise detail screen with video playback (use expo-av), cues, modifications, contraindications notes.
+   - Search screen can search exercises by title/tags (server-side endpoint + client UI).
+3) Plans / Playlists (Home tab):
+   - Clinician/admin can assign a plan to a patient.
+   - Plan contains items (exercise + dosage): sets, reps, holdSeconds, restSeconds, frequency.
+   - Patient can mark completion per plan item and optionally record pain score 0-10 and RPE.
+4) Two-way messaging:
+   - At minimum: patient <-> clinic inbox thread.
+   - Patient can send/receive messages in a thread.
+   - Admin panel can view/respond.
+   - Support message status: sent/delivered/read (can stub delivered/read in MVP).
+5) Admin requests:
+   - Appointment request form (preferred times + reason) -> creates request in backend for staff.
+6) Documents:
+   - Patient can upload images for verification (insurance card, ID). Use file upload endpoint and store in local disk for MVP; design storage interface for S3 later.
+   - Admin can mark as verified / needs review.
+7) Copay payments:
+   - Integrate Stripe in backend (MVP: use Stripe test mode; create PaymentIntent endpoint).
+   - Mobile shows "Pay Copay" screen and confirms success (use Stripe's official React Native SDK if possible; if not possible in Replit environment, stub the UI and provide backend endpoints and instructions).
+8) Casting and Health integrations are NOT required in MVP but leave TODO placeholders.
+
+ADMIN WEB PANEL (Next.js):
+- Login for staff/admin (can reuse magic link or simple password just for MVP; prefer shared auth)
+- Clinic switcher only for SUPER_ADMIN (optional in MVP).
+- Content management:
+  - Upload exercise metadata + video URL (for MVP use a URL field; later upload pipeline).
+  - Categories/tags management.
+- Plans:
+  - Create plan templates; assign plan to patient.
+- Messaging:
+  - View clinic inbox threads; reply to patients.
+- Documents:
+  - Review uploaded documents; mark verified.
+- Appointment requests:
+  - List and update status.
+
+BACKEND (NestJS + Prisma):
+- Prisma models needed:
+  Clinic, User, MagicLinkToken, Exercise, Category, Tag, ExerciseTag join, PlanTemplate, Plan, PlanItem, Completion, Thread, Message, AppointmentRequest, Document, CopayRequest, Payment
+- Endpoints:
+  POST /auth/request-link
+  POST /auth/exchange
+  GET /me
+  CRUD /exercises (admin)
+  GET /categories
+  GET /exercises?category=&q=
+  CRUD /plan-templates (admin)
+  POST /plans/assign (admin)
+  GET /plans/today (patient)
+  POST /plans/:id/complete (patient)
+  GET /threads (patient/admin)
+  GET /threads/:id/messages
+  POST /threads/:id/messages
+  POST /appointment-requests (patient)
+  GET /appointment-requests (admin)
+  POST /documents/upload (patient) (multipart)
+  GET /documents (admin)
+  PATCH /documents/:id (admin)
+  POST /copays/request (admin)
+  GET /copays (patient)
+  POST /payments/intent (patient)
+- Auth: JWT access token, sent as Authorization: Bearer.
+- Authorization middleware/guards enforcing role + clinic_id.
+
+DEV EXPERIENCE
+- Provide a single command to run everything locally:
+  - Use a Postgres service (if Replit doesn't support docker, use a cloud Postgres or sqlite for MVP with a clear switch plan; prefer Postgres if available).
+- Include seed script: creates a default clinic with code "RENEW01", an admin user, a few categories, and 10 starter exercises with placeholder video URLs.
+- Make sure mobile app can run with mock data if backend isn't started, but prefer live API integration.
+
+OUTPUT REQUIREMENTS
+- Provide full code for monorepo.
+- Provide step-by-step instructions in README for:
+  - Running backend + admin + mobile
+  - Seeding database
+  - Testing magic link login (show where token link appears)
+  - Creating a patient and assigning a plan
+  - Sending a message from admin and seeing it on mobile
+  - Uploading a document and verifying it
+- Also include a deployment section:
+  - How to move code to GitHub
+  - How to build with EAS and submit to TestFlight
+  - How to create Android internal test release
+
+QUALITY BAR
+- Keep UI clean and minimal; dark theme; good spacing.
+- Keep code modular and production-lean: interfaces for email sender and storage provider.
+- No subscription features.
+- Respect privacy; store minimal data; include retention TODO for documents.
+Start now and generate the full project structure and initial working implementation.
