@@ -86,7 +86,8 @@ server/
 ├── index.ts               # Express server setup
 ├── routes.ts              # API endpoints
 └── templates/
-    └── landing-page.html  # QR code landing page
+    ├── landing-page.html  # QR code landing page
+    └── admin.html         # Therapist admin portal
 ```
 
 ## Brand Colors
@@ -134,9 +135,17 @@ server/
 - `GET /api/plans/:id` - Get specific plan with items and progress
 - `POST /api/plans/:planId/items/:itemId/complete` - Mark exercise complete with painScore and rpe
 
+### Playlists (User-Created Programs)
+- `POST /api/playlists` - Create a new playlist with exercises and dosage
+- `GET /api/playlists` - List user's playlists
+- `DELETE /api/playlists/:id` - Delete a playlist
+
 ### Payments
 - `GET /api/copays` - List pending copays
 - `POST /api/payments/intent` - Create payment intent
+
+### Admin Portal
+- `GET /admin` - Web-based therapist portal for program creation
 
 ## User Preferences
 
@@ -147,6 +156,13 @@ server/
 
 ## Recent Changes
 
+- **Three-Way Playlist Creation** (Complete - Jan 2026)
+  - Mobile: CreatePlaylistScreen for naming and exercise selection
+  - Mobile: SelectExerciseScreen for browsing and adding exercises
+  - Mobile: "Add to Playlist" button on ExerciseDetailScreen with dosage modal
+  - Mobile: FAB button on LibraryScreen to create new playlists
+  - Backend: POST/GET/DELETE /api/playlists endpoints
+  - Admin: Web portal at /admin for therapist program creation and patient assignment
 - **Plans/Playlists Feature** (Complete)
   - Backend: PlanTemplate, Plan, PlanItem, Completion data models
   - API endpoints for fetching today's plan, plan details, and completion tracking
@@ -165,7 +181,7 @@ server/
 - [ ] Real Stripe payment processing
 - [ ] SendGrid/Mailgun email integration
 - [ ] Push notifications
-- [ ] Admin web panel (Next.js)
+- [x] Admin web panel (basic HTML portal complete)
 - [ ] Video casting to TV
 - [ ] Health app integration (Apple Health, Google Fit)
 - [ ] Document retention policies
