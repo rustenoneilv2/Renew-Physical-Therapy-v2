@@ -29,15 +29,16 @@ export default function MainTabNavigator() {
       initialRouteName="HomeTab"
       screenOptions={{
         tabBarActiveTintColor: BrandColors.teal,
-        tabBarInactiveTintColor: theme.tabIconDefault,
+        tabBarInactiveTintColor: "#8E8E93",
         tabBarStyle: {
           position: "absolute",
           backgroundColor: Platform.select({
             ios: "transparent",
-            android: "rgba(10, 13, 18, 0.95)",
-            web: "rgba(10, 13, 18, 0.98)",
+            android: "rgba(255, 255, 255, 0.98)",
+            web: "rgba(255, 255, 255, 0.98)",
           }),
-          borderTopWidth: 0,
+          borderTopWidth: 1,
+          borderTopColor: "rgba(0, 0, 0, 0.08)",
           elevation: 0,
           height: Platform.select({ ios: 88, android: 64, web: 64 }),
           paddingBottom: Platform.select({ ios: 28, android: 8, web: 8 }),
@@ -52,7 +53,7 @@ export default function MainTabNavigator() {
           Platform.OS === "ios" ? (
             <BlurView
               intensity={80}
-              tint="dark"
+              tint="light"
               style={StyleSheet.absoluteFill}
             />
           ) : null,

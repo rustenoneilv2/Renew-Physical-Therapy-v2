@@ -1,7 +1,6 @@
 import React, { useMemo } from "react";
 import { View, ScrollView, Pressable, RefreshControl, StyleSheet, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -18,7 +17,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
-const logoImage = require("../assets/images/logo.jpg");
+const textLogoImage = require("../assets/images/text-logo.png");
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -121,7 +120,7 @@ export default function HomeScreen() {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.lg,
+          paddingTop: insets.top + Spacing.lg,
           paddingBottom: tabBarHeight + Spacing["3xl"],
         },
       ]}
@@ -137,8 +136,8 @@ export default function HomeScreen() {
     >
       <View style={styles.brandHeader}>
         <Image 
-          source={logoImage}
-          style={styles.logo}
+          source={textLogoImage}
+          style={styles.textLogo}
           resizeMode="contain"
         />
       </View>
@@ -331,9 +330,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.screenPadding,
     marginBottom: Spacing.lg,
   },
-  logo: {
-    width: 180,
-    height: 100,
+  textLogo: {
+    width: 200,
+    height: 45,
   },
   welcome: {
     paddingHorizontal: Spacing.screenPadding,

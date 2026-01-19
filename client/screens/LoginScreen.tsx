@@ -1,11 +1,11 @@
 import React, { useState } from "react";
-import { View, StyleSheet, Image, Pressable, ActivityIndicator } from "react-native";
+import { View, StyleSheet, Image, Pressable, ImageBackground, TextInput } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { ThemedText } from "@/components/ThemedText";
-import { Input } from "@/components/Input";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
@@ -63,69 +63,112 @@ export default function LoginScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
+    <ImageBackground
+      source={require("../assets/images/login-bg.png")}
+      style={styles.backgroundImage}
+      resizeMode="cover"
+    >
+      <View style={styles.overlay} />
       <KeyboardAwareScrollViewCompat
         style={styles.scrollView}
         contentContainerStyle={[
           styles.content,
           { 
-            paddingTop: insets.top + Spacing["5xl"], 
+            paddingTop: insets.top + Spacing["3xl"], 
             paddingBottom: insets.bottom + Spacing["2xl"] 
           },
         ]}
       >
         <View style={styles.header}>
           <Image
-            source={require("../../assets/images/logo.jpg")}
-            style={styles.logo}
+            source={require("../assets/images/icon-only.png")}
+            style={styles.icon}
+            resizeMode="contain"
+          />
+          <Image
+            source={require("../assets/images/text-logo.png")}
+            style={styles.textLogo}
             resizeMode="contain"
           />
         </View>
 
-        <View style={styles.form}>
+        <View style={styles.formCard}>
           {!showTokenInput ? (
             <>
-              <Input
-                label="Email Address"
-                placeholder="you@email.com"
-                value={email}
-                onChangeText={setEmail}
-                keyboardType="email-address"
-                autoCapitalize="none"
-                autoComplete="email"
-              />
-              <Input
-                label="Clinic Code"
-                placeholder="RENEW01"
-                value={clinicCode}
-                onChangeText={setClinicCode}
-                autoCapitalize="characters"
-              />
-              <Button onPress={handleRequestLink} loading={isLoading}>
-                Request Login Link
-              </Button>
+              <View style={styles.inputRow}>
+                <Feather name="mail" size={18} color="#8E8E93" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Email Address"
+                  placeholderTextColor="#8E8E93"
+                  value={email}
+                  onChangeText={setEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoComplete="email"
+                />
+              </View>
+              <View style={styles.divider} />
+              <View style={styles.inputRow}>
+                <Feather name="hash" size={18} color="#8E8E93" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Clinic Code"
+                  placeholderTextColor="#8E8E93"
+                  value={clinicCode}
+                  onChangeText={setClinicCode}
+                  autoCapitalize="characters"
+                />
+              </View>
             </>
           ) : (
             <>
               <View style={styles.tokenInfo}>
                 <ThemedText
                   type="body"
-                  style={{ color: theme.textSecondary, textAlign: "center" }}
+                  style={{ color: "#666", textAlign: "center" }}
                 >
                   Check your email for a login link, or enter "demo123" to continue
                 </ThemedText>
               </View>
-              <Input
-                label="Login Token"
-                placeholder="Enter your token"
-                value={token}
-                onChangeText={setToken}
-                autoCapitalize="none"
-                testID="input-token"
-              />
-              <Button onPress={handleVerifyToken} loading={isLoading}>
-                Sign In
-              </Button>
+              <View style={styles.inputRow}>
+                <Feather name="key" size={18} color="#8E8E93" style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Enter your token"
+                  placeholderTextColor="#8E8E93"
+                  value={token}
+                  onChangeText={setToken}
+                  autoCapitalize="none"
+                  testID="input-token"
+                />
+              </View>
+            </>
+          )}
+        </View>
+
+        <View style={styles.buttonContainer}>
+          {!showTokenInput ? (
+            <Pressable
+              style={[styles.primaryButton, isLoading && styles.buttonDisabled]}
+              onPress={handleRequestLink}
+              disabled={isLoading}
+            >
+              <ThemedText type="body" style={styles.buttonText}>
+                {isLoading ? "Sending..." : "Send Magic Link"}
+              </ThemedText>
+            </Pressable>
+          ) : (
+            <>
+              <Pressable
+                style={[styles.primaryButton, isLoading && styles.buttonDisabled]}
+                onPress={handleVerifyToken}
+                disabled={isLoading}
+              >
+                <ThemedText type="body" style={styles.buttonText}>
+                  {isLoading ? "Verifying..." : "Sign In"}
+                </ThemedText>
+              </Pressable>
               <Pressable
                 onPress={() => {
                   setShowTokenInput(false);
@@ -133,55 +176,63 @@ export default function LoginScreen({ navigation }: Props) {
                 }}
                 style={styles.backLink}
               >
-                <ThemedText type="link" style={{ color: BrandColors.teal }}>
+                <ThemedText type="body" style={{ color: BrandColors.teal }}>
                   Request a new link
                 </ThemedText>
               </Pressable>
             </>
           )}
+        </View>
 
-          {statusMessage ? (
-            <View
-              style={[
-                styles.statusContainer,
-                {
-                  backgroundColor: statusMessage.includes("Check")
-                    ? "rgba(60, 174, 133, 0.15)"
-                    : "rgba(255, 82, 82, 0.15)",
-                },
-              ]}
+        {statusMessage ? (
+          <View
+            style={[
+              styles.statusContainer,
+              {
+                backgroundColor: statusMessage.includes("Check")
+                  ? "rgba(60, 174, 133, 0.15)"
+                  : "rgba(255, 82, 82, 0.15)",
+              },
+            ]}
+          >
+            <ThemedText
+              type="small"
+              style={{
+                color: statusMessage.includes("Check")
+                  ? BrandColors.teal
+                  : "#FF5252",
+                textAlign: "center",
+              }}
             >
-              <ThemedText
-                type="small"
-                style={{
-                  color: statusMessage.includes("Check")
-                    ? BrandColors.teal
-                    : theme.error,
-                  textAlign: "center",
-                }}
-              >
-                {statusMessage}
-              </ThemedText>
-            </View>
-          ) : null}
+              {statusMessage}
+            </ThemedText>
+          </View>
+        ) : null}
+
+        <View style={styles.helpSection}>
+          <ThemedText type="body" style={styles.helpText}>
+            Need help? Contact your clinic.
+          </ThemedText>
         </View>
 
         <View style={styles.footer}>
-          <ThemedText
-            type="caption"
-            style={{ color: theme.textMuted, textAlign: "center" }}
-          >
-            Private, invite-only access for clinic patients
+          <Feather name="lock" size={16} color="#8E8E93" />
+          <ThemedText type="small" style={styles.footerText}>
+            Invite-only. Enter your email and clinic code{"\n"}to receive a sign-in link.
           </ThemedText>
         </View>
       </KeyboardAwareScrollViewCompat>
-    </View>
+    </ImageBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  backgroundImage: {
     flex: 1,
+  },
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(255, 255, 255, 0.3)",
   },
   scrollView: {
     flex: 1,
@@ -192,18 +243,72 @@ const styles = StyleSheet.create({
   },
   header: {
     alignItems: "center",
-    marginBottom: Spacing["5xl"],
+    marginBottom: Spacing["3xl"],
   },
-  logo: {
+  icon: {
+    width: 100,
+    height: 100,
+    marginBottom: Spacing.md,
+  },
+  textLogo: {
     width: 200,
-    height: 140,
-    marginBottom: Spacing.lg,
+    height: 50,
   },
-  form: {
+  formCard: {
+    backgroundColor: "rgba(255, 255, 255, 0.95)",
+    borderRadius: BorderRadius.card,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.lg,
+  },
+  inputIcon: {
+    marginRight: Spacing.md,
+  },
+  input: {
     flex: 1,
+    fontSize: 16,
+    color: "#1A1A2E",
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "rgba(0, 0, 0, 0.08)",
+    marginHorizontal: Spacing.lg,
   },
   tokenInfo: {
-    marginBottom: Spacing.xl,
+    paddingHorizontal: Spacing.lg,
+    paddingTop: Spacing.lg,
+    paddingBottom: Spacing.sm,
+  },
+  buttonContainer: {
+    marginTop: Spacing["2xl"],
+  },
+  primaryButton: {
+    backgroundColor: BrandColors.teal,
+    paddingVertical: Spacing.lg,
+    borderRadius: 30,
+    alignItems: "center",
+    shadowColor: BrandColors.teal,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  buttonDisabled: {
+    opacity: 0.7,
+  },
+  buttonText: {
+    color: "#FFFFFF",
+    fontSize: 16,
+    fontWeight: "600",
   },
   backLink: {
     alignSelf: "center",
@@ -215,7 +320,25 @@ const styles = StyleSheet.create({
     padding: Spacing.lg,
     borderRadius: BorderRadius.card,
   },
+  helpSection: {
+    alignItems: "center",
+    marginTop: Spacing["2xl"],
+  },
+  helpText: {
+    color: "#666",
+    textAlign: "center",
+  },
   footer: {
+    alignItems: "center",
     marginTop: Spacing["3xl"],
+    paddingTop: Spacing.xl,
+    borderTopWidth: 1,
+    borderTopColor: "rgba(0, 0, 0, 0.08)",
+  },
+  footerText: {
+    color: "#8E8E93",
+    textAlign: "center",
+    marginTop: Spacing.sm,
+    lineHeight: 20,
   },
 });

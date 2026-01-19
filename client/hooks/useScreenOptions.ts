@@ -16,17 +16,18 @@ export function useScreenOptions({
   return {
     headerTitleAlign: "center",
     headerTransparent: transparent,
-    headerBlurEffect: "dark",
-    headerTintColor: theme.text,
+    headerBlurEffect: "light",
+    headerTintColor: "#1A1A2E",
     headerTitleStyle: {
       fontWeight: "600",
       fontSize: 17,
+      color: "#1A1A2E",
     },
     headerStyle: {
       backgroundColor: Platform.select({
         ios: undefined,
-        android: theme.backgroundRoot,
-        web: theme.backgroundRoot,
+        android: "#FFFFFF",
+        web: "#FFFFFF",
       }),
     },
     gestureEnabled: true,
