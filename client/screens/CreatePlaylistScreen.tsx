@@ -61,21 +61,18 @@ export default function CreatePlaylistScreen() {
 
   const createMutation = useMutation({
     mutationFn: async () => {
-      return apiRequest("/api/playlists", {
-        method: "POST",
-        body: JSON.stringify({
-          name,
-          description,
-          items: items.map((item, index) => ({
-            exerciseId: item.exerciseId,
-            sets: item.sets,
-            reps: item.reps,
-            holdSeconds: item.holdSeconds,
-            restSeconds: item.restSeconds,
-            notes: item.notes,
-            order: index,
-          })),
-        }),
+      return apiRequest("POST", "/api/playlists", {
+        name,
+        description,
+        items: items.map((item, index) => ({
+          exerciseId: item.exerciseId,
+          sets: item.sets,
+          reps: item.reps,
+          holdSeconds: item.holdSeconds,
+          restSeconds: item.restSeconds,
+          notes: item.notes,
+          order: index,
+        })),
       });
     },
     onSuccess: () => {
@@ -181,7 +178,7 @@ export default function CreatePlaylistScreen() {
                     <Feather name="play" size={16} color="white" />
                   </LinearGradient>
                   <View style={styles.itemInfo}>
-                    <ThemedText type="bodyBold" numberOfLines={1}>
+                    <ThemedText type="body" style={{ fontWeight: '600' }} numberOfLines={1}>
                       {item.exerciseTitle}
                     </ThemedText>
                     <ThemedText type="small" style={{ color: theme.textSecondary }}>
@@ -211,7 +208,7 @@ export default function CreatePlaylistScreen() {
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.md, backgroundColor: theme.background }]}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + Spacing.md, backgroundColor: theme.backgroundDefault }]}>
         <Button
           onPress={handleSave}
           loading={createMutation.isPending}

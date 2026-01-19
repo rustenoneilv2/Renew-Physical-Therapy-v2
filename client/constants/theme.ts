@@ -1,6 +1,6 @@
 import { Platform } from "react-native";
 
-// Renew Physical Therapy Brand Colors - Premium Dark Theme
+// Renew Physical Therapy Brand Colors - Light Clean Theme
 export const BrandColors = {
   teal: "#3CAE85",
   tealLight: "#4FC99A",
@@ -13,21 +13,21 @@ export const BrandColors = {
   navyDark: "#080F1F",
 };
 
-// Premium Dark Theme (Alo Moves inspired)
+// Light Clean Theme (user requested)
 export const Colors = {
   light: {
-    // Main backgrounds - ultra dark for premium feel
-    backgroundRoot: "#0A0D12",
-    backgroundDefault: "#12161C",
-    backgroundSecondary: "#1A1F28",
-    backgroundTertiary: "#242A35",
-    backgroundElevated: "#2C333F",
+    // Main backgrounds - light grey/white clean feel
+    backgroundRoot: "#F5F7FA",
+    backgroundDefault: "#FFFFFF",
+    backgroundSecondary: "#F0F2F5",
+    backgroundTertiary: "#E8EAED",
+    backgroundElevated: "#FFFFFF",
     
     // Text hierarchy
-    text: "#FFFFFF",
-    textSecondary: "rgba(255, 255, 255, 0.72)",
-    textTertiary: "rgba(255, 255, 255, 0.48)",
-    textMuted: "rgba(255, 255, 255, 0.32)",
+    text: "#1A1A2E",
+    textSecondary: "rgba(26, 26, 46, 0.72)",
+    textTertiary: "rgba(26, 26, 46, 0.56)",
+    textMuted: "rgba(26, 26, 46, 0.40)",
     
     // Accent colors
     primary: BrandColors.teal,
@@ -37,50 +37,50 @@ export const Colors = {
     
     // UI elements
     buttonText: "#FFFFFF",
-    tabIconDefault: "rgba(255, 255, 255, 0.48)",
+    tabIconDefault: "rgba(26, 26, 46, 0.48)",
     tabIconSelected: BrandColors.teal,
     link: BrandColors.teal,
     
     // Semantic colors
     success: BrandColors.teal,
-    warning: "#FFB74D",
-    error: "#FF5252",
+    warning: "#FF9800",
+    error: "#E53935",
     accent: BrandColors.orange,
     
     // Card & overlay
-    cardBackground: "rgba(255, 255, 255, 0.06)",
-    cardBorder: "rgba(255, 255, 255, 0.08)",
-    overlay: "rgba(0, 0, 0, 0.6)",
+    cardBackground: "#FFFFFF",
+    cardBorder: "rgba(0, 0, 0, 0.08)",
+    overlay: "rgba(0, 0, 0, 0.4)",
     gradientStart: "rgba(0, 0, 0, 0)",
-    gradientEnd: "rgba(0, 0, 0, 0.85)",
+    gradientEnd: "rgba(0, 0, 0, 0.65)",
   },
   dark: {
-    backgroundRoot: "#0A0D12",
-    backgroundDefault: "#12161C",
-    backgroundSecondary: "#1A1F28",
-    backgroundTertiary: "#242A35",
-    backgroundElevated: "#2C333F",
-    text: "#FFFFFF",
-    textSecondary: "rgba(255, 255, 255, 0.72)",
-    textTertiary: "rgba(255, 255, 255, 0.48)",
-    textMuted: "rgba(255, 255, 255, 0.32)",
+    backgroundRoot: "#F5F7FA",
+    backgroundDefault: "#FFFFFF",
+    backgroundSecondary: "#F0F2F5",
+    backgroundTertiary: "#E8EAED",
+    backgroundElevated: "#FFFFFF",
+    text: "#1A1A2E",
+    textSecondary: "rgba(26, 26, 46, 0.72)",
+    textTertiary: "rgba(26, 26, 46, 0.56)",
+    textMuted: "rgba(26, 26, 46, 0.40)",
     primary: BrandColors.teal,
     primaryLight: BrandColors.tealLight,
     secondary: BrandColors.orange,
     secondaryLight: BrandColors.orangeLight,
     buttonText: "#FFFFFF",
-    tabIconDefault: "rgba(255, 255, 255, 0.48)",
+    tabIconDefault: "rgba(26, 26, 46, 0.48)",
     tabIconSelected: BrandColors.teal,
     link: BrandColors.teal,
     success: BrandColors.teal,
-    warning: "#FFB74D",
-    error: "#FF5252",
+    warning: "#FF9800",
+    error: "#E53935",
     accent: BrandColors.orange,
-    cardBackground: "rgba(255, 255, 255, 0.06)",
-    cardBorder: "rgba(255, 255, 255, 0.08)",
-    overlay: "rgba(0, 0, 0, 0.6)",
+    cardBackground: "#FFFFFF",
+    cardBorder: "rgba(0, 0, 0, 0.08)",
+    overlay: "rgba(0, 0, 0, 0.4)",
     gradientStart: "rgba(0, 0, 0, 0)",
-    gradientEnd: "rgba(0, 0, 0, 0.85)",
+    gradientEnd: "rgba(0, 0, 0, 0.65)",
   },
 };
 
@@ -206,12 +206,12 @@ export const AspectRatios = {
   square: 1,
 };
 
-// Gradient presets for placeholder thumbnails
+// Gradient presets for placeholder thumbnails - lighter versions
 export const PlaceholderGradients = [
-  ["#1a4a3a", "#0d2820"],
-  ["#3a2a1a", "#201808"],
-  ["#2a1a3a", "#180820"],
-  ["#1a2a3a", "#081520"],
-  ["#3a1a2a", "#200815"],
-  ["#2a3a1a", "#152008"],
+  ["#4FC99A", "#3CAE85"],
+  ["#E06310", "#C65200"],
+  ["#5E8BC9", "#4A6FA5"],
+  ["#7C8CA9", "#5A6A87"],
+  ["#C97C8C", "#A55A6A"],
+  ["#8CC97C", "#6AA55A"],
 ];

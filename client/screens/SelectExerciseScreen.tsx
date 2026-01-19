@@ -61,8 +61,9 @@ export default function SelectExerciseScreen() {
   const [holdSeconds, setHoldSeconds] = useState("");
   const [useHold, setUseHold] = useState(false);
 
+  const queryString = searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : "";
   const { data: exercises = [] } = useQuery<Exercise[]>({
-    queryKey: ["/api/exercises", { q: searchQuery }],
+    queryKey: [`/api/exercises${queryString}`],
   });
 
   const handleSelectExercise = (exercise: Exercise) => {
@@ -113,7 +114,7 @@ export default function SelectExerciseScreen() {
         <Feather name="play" size={20} color="white" />
       </LinearGradient>
       <View style={styles.exerciseInfo}>
-        <ThemedText type="bodyBold" numberOfLines={1}>
+        <ThemedText type="body" style={{ fontWeight: '600' }} numberOfLines={1}>
           {item.title}
         </ThemedText>
         <ThemedText type="small" style={{ color: theme.textSecondary }}>
@@ -160,7 +161,7 @@ export default function SelectExerciseScreen() {
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          <View style={[styles.modalContent, { backgroundColor: theme.background }]}>
+          <View style={[styles.modalContent, { backgroundColor: theme.backgroundDefault }]}>
             <View style={styles.modalHeader}>
               <ThemedText type="h3">Set Dosage</ThemedText>
               <Pressable onPress={() => setShowDosageModal(false)}>
