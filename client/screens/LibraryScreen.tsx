@@ -1,10 +1,12 @@
 import React, { useState, useCallback } from "react";
-import { View, ScrollView, FlatList, RefreshControl, StyleSheet, Dimensions } from "react-native";
+import { View, ScrollView, FlatList, RefreshControl, StyleSheet, Dimensions, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Feather } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { Chip } from "@/components/Chip";
 import { SectionHeader } from "@/components/SectionHeader";
 import { HorizontalRail } from "@/components/HorizontalRail";
@@ -12,7 +14,7 @@ import { ThumbnailCard } from "@/components/ThumbnailCard";
 import { CategoryChip } from "@/components/CategoryChip";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BrandColors } from "@/constants/theme";
+import { Spacing, BrandColors, BorderRadius } from "@/constants/theme";
 import { categories, exercises, type Category, type Exercise } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -29,6 +31,11 @@ export default function LibraryScreen() {
 
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+
+  const handleCreatePlaylist = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    navigation.navigate("CreatePlaylist", {});
+  };
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -137,6 +144,15 @@ export default function LibraryScreen() {
           />
         }
       />
+
+      {/* Floating Action Button */}
+      <Pressable
+        style={[styles.fab, { bottom: tabBarHeight + Spacing.lg }]}
+        onPress={handleCreatePlaylist}
+        testID="button-create-playlist"
+      >
+        <Feather name="plus" size={24} color="white" />
+      </Pressable>
     </View>
   );
 }
@@ -179,5 +195,20 @@ const styles = StyleSheet.create({
   },
   gridRight: {
     marginLeft: Spacing.md / 2,
+  },
+  fab: {
+    position: "absolute",
+    right: Spacing.screenPadding,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: BrandColors.teal,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
   },
 });

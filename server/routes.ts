@@ -869,6 +869,106 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(completions);
   });
 
+  // ==========================================
+  // USER-CREATED PLAYLISTS
+  // ==========================================
+
+  // Get user's custom playlists
+  app.get("/api/playlists", (_req: Request, res: Response) => {
+    const patientId = "user-1";
+    const userPlaylists = Array.from(storage.plans.values())
+      .filter((plan) => plan.patientId === patientId && plan.templateId === null)
+      .map((plan) => {
+        const items = Array.from(storage.planItems.values()).filter(
+          (item) => item.planId === plan.id
+        );
+        return {
+          ...plan,
+          itemCount: items.length,
+        };
+      });
+    res.json(userPlaylists);
+  });
+
+  // Create a custom playlist (patient or therapist in-app)
+  app.post("/api/playlists", (req: Request, res: Response) => {
+    const { name, description, items, assignToPatientId } = req.body;
+    const patientId = assignToPatientId || "user-1";
+
+    if (!name || !items || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: "Name and at least one exercise are required" });
+    }
+
+    const planId = `plan-${Date.now()}`;
+    const plan: Plan = {
+      id: planId,
+      clinicId: "clinic-1",
+      patientId,
+      templateId: null,
+      name,
+      description: description ?? null,
+      status: "active",
+      startDate: new Date().toISOString(),
+      endDate: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    storage.plans.set(planId, plan);
+
+    items.forEach((item: any, index: number) => {
+      const planItem: PlanItem = {
+        id: `plan-item-${Date.now()}-${index}`,
+        planId,
+        exerciseId: item.exerciseId,
+        sets: item.sets || 3,
+        reps: item.reps ?? null,
+        holdSeconds: item.holdSeconds ?? null,
+        restSeconds: item.restSeconds ?? null,
+        frequencyPerDay: item.frequencyPerDay ?? null,
+        daysPerWeek: item.daysPerWeek ?? null,
+        notes: item.notes ?? null,
+        order: item.order ?? index + 1,
+      };
+      storage.planItems.set(planItem.id, planItem);
+    });
+
+    const createdItems = Array.from(storage.planItems.values())
+      .filter((item) => item.planId === planId)
+      .map((item) => {
+        const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
+        return { ...item, exercise };
+      });
+
+    res.json({
+      ...plan,
+      items: createdItems,
+    });
+  });
+
+  // Delete a custom playlist
+  app.delete("/api/playlists/:id", (req: Request, res: Response) => {
+    const { id } = req.params;
+    const plan = storage.plans.get(id);
+    
+    if (!plan) {
+      return res.status(404).json({ error: "Playlist not found" });
+    }
+
+    // Delete plan items
+    Array.from(storage.planItems.values())
+      .filter((item) => item.planId === id)
+      .forEach((item) => storage.planItems.delete(item.id));
+
+    // Delete completions
+    storage.completions = storage.completions.filter((c) => c.planId !== id);
+
+    // Delete plan
+    storage.plans.delete(id);
+
+    res.json({ success: true });
+  });
+
   // Health check
   app.get("/api/health", (_req: Request, res: Response) => {
     res.json({ status: "ok", timestamp: new Date().toISOString() });

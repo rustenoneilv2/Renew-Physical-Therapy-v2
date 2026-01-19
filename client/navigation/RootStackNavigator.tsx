@@ -10,8 +10,20 @@ import RequestAppointmentScreen from "@/screens/RequestAppointmentScreen";
 import PaymentsScreen from "@/screens/PaymentsScreen";
 import PlanScreen from "@/screens/PlanScreen";
 import PlanItemDetailScreen from "@/screens/PlanItemDetailScreen";
+import CreatePlaylistScreen from "@/screens/CreatePlaylistScreen";
+import SelectExerciseScreen from "@/screens/SelectExerciseScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useAuth } from "@/contexts/AuthContext";
+
+interface PlaylistItem {
+  exerciseId: string;
+  exerciseTitle: string;
+  sets: number;
+  reps: number | null;
+  holdSeconds: number | null;
+  restSeconds: number | null;
+  notes: string | null;
+}
 
 export type RootStackParamList = {
   Login: undefined;
@@ -24,6 +36,8 @@ export type RootStackParamList = {
   Payments: undefined;
   Plan: { planId?: string };
   PlanItemDetail: { planId: string; itemId: string };
+  CreatePlaylist: { playlistName?: string; items?: PlaylistItem[] };
+  SelectExercise: { playlistName?: string; currentItems?: PlaylistItem[] };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -106,6 +120,20 @@ export default function RootStackNavigator() {
             component={PlanItemDetailScreen}
             options={{
               headerTitle: "Exercise",
+            }}
+          />
+          <Stack.Screen
+            name="CreatePlaylist"
+            component={CreatePlaylistScreen}
+            options={{
+              headerTitle: "Create Playlist",
+            }}
+          />
+          <Stack.Screen
+            name="SelectExercise"
+            component={SelectExerciseScreen}
+            options={{
+              headerTitle: "Add Exercise",
             }}
           />
         </>
