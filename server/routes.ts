@@ -2,13 +2,77 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "node:http";
 
 // In-memory storage for MVP (would use database in production)
+interface PlanTemplateItem {
+  id: string;
+  exerciseId: string;
+  sets: number;
+  reps: number | null;
+  holdSeconds: number | null;
+  restSeconds: number | null;
+  frequencyPerDay: number | null;
+  daysPerWeek: number | null;
+  notes: string | null;
+  order: number;
+}
+
+interface PlanTemplate {
+  id: string;
+  clinicId: string;
+  name: string;
+  description: string | null;
+  items: PlanTemplateItem[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface PlanItem {
+  id: string;
+  planId: string;
+  exerciseId: string;
+  sets: number;
+  reps: number | null;
+  holdSeconds: number | null;
+  restSeconds: number | null;
+  frequencyPerDay: number | null;
+  daysPerWeek: number | null;
+  notes: string | null;
+  order: number;
+}
+
+interface Plan {
+  id: string;
+  clinicId: string;
+  patientId: string;
+  templateId: string | null;
+  name: string;
+  description: string | null;
+  status: "active" | "completed" | "paused";
+  startDate: string;
+  endDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface Completion {
+  id: string;
+  planItemId: string;
+  planId: string;
+  patientId: string;
+  completedAt: string;
+  painScore: number | null;
+  rpe: number | null;
+  notes: string | null;
+}
+
 interface StorageData {
   users: Map<string, any>;
   magicLinks: Map<string, any>;
   exercises: any[];
   categories: any[];
-  plans: Map<string, any>;
-  planItems: Map<string, any>;
+  planTemplates: Map<string, PlanTemplate>;
+  plans: Map<string, Plan>;
+  planItems: Map<string, PlanItem>;
+  completions: Completion[];
   threads: Map<string, any>;
   messages: any[];
   appointmentRequests: any[];
@@ -21,8 +85,10 @@ const storage: StorageData = {
   magicLinks: new Map(),
   exercises: [],
   categories: [],
+  planTemplates: new Map(),
   plans: new Map(),
   planItems: new Map(),
+  completions: [],
   threads: new Map(),
   messages: [],
   appointmentRequests: [],
@@ -53,7 +119,7 @@ function seedData() {
       duration: "2 min",
       difficulty: "Beginner",
       videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Sit or stand with good posture", "Gently draw your chin straight back"],
+      cues: ["Sit or stand with good posture", "Gently draw your chin straight back", "Hold for 5 seconds", "Return to start position"],
       modifications: ["Can be done lying down"],
       contraindications: ["Acute neck injury"],
       tags: ["posture", "neck pain"],
@@ -65,12 +131,204 @@ function seedData() {
       duration: "4 min",
       difficulty: "Beginner",
       videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Start on hands and knees", "Inhale, arch back, look up"],
+      cues: ["Start on hands and knees", "Inhale, arch back, look up", "Exhale, round spine, tuck chin", "Flow smoothly between positions"],
       modifications: ["Reduce range if painful"],
       contraindications: ["Acute disc herniation"],
       tags: ["mobility", "back pain"],
     },
+    {
+      id: "ex-3",
+      title: "Glute Bridge",
+      categoryId: "hips",
+      duration: "5 min",
+      difficulty: "Beginner",
+      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      cues: ["Lie on back with knees bent", "Feet flat on floor, hip-width apart", "Squeeze glutes and lift hips", "Hold at top, then lower slowly"],
+      modifications: ["Single leg variation for more challenge"],
+      contraindications: ["Acute low back pain"],
+      tags: ["strength", "glutes", "core"],
+    },
+    {
+      id: "ex-4",
+      title: "Clamshells",
+      categoryId: "hips",
+      duration: "4 min",
+      difficulty: "Beginner",
+      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      cues: ["Lie on side with knees bent 90 degrees", "Keep feet together", "Lift top knee while keeping hips stable", "Lower with control"],
+      modifications: ["Add resistance band for progression"],
+      contraindications: ["Hip replacement precautions"],
+      tags: ["hip stability", "glute med"],
+    },
+    {
+      id: "ex-5",
+      title: "Standing Quad Stretch",
+      categoryId: "knees",
+      duration: "3 min",
+      difficulty: "Beginner",
+      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      cues: ["Stand on one leg, hold wall for balance", "Grab ankle and pull heel toward glute", "Keep knees close together", "Hold stretch, feel front of thigh"],
+      modifications: ["Use strap if can't reach ankle"],
+      contraindications: ["Knee replacement within 6 weeks"],
+      tags: ["flexibility", "quadriceps"],
+    },
+    {
+      id: "ex-6",
+      title: "Bird Dog",
+      categoryId: "core",
+      duration: "5 min",
+      difficulty: "Intermediate",
+      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      cues: ["Start on hands and knees", "Extend opposite arm and leg", "Keep spine neutral", "Return and alternate sides"],
+      modifications: ["Start with just arm or just leg"],
+      contraindications: ["Acute back pain"],
+      tags: ["core stability", "balance"],
+    },
+    {
+      id: "ex-7",
+      title: "Shoulder External Rotation",
+      categoryId: "shoulders",
+      duration: "4 min",
+      difficulty: "Beginner",
+      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      cues: ["Stand with elbow at 90 degrees at side", "Hold resistance band or light weight", "Rotate forearm outward", "Return slowly with control"],
+      modifications: ["Lying on side for less resistance"],
+      contraindications: ["Acute rotator cuff tear"],
+      tags: ["rotator cuff", "shoulder stability"],
+    },
+    {
+      id: "ex-8",
+      title: "Ankle Alphabet",
+      categoryId: "ankles",
+      duration: "3 min",
+      difficulty: "Beginner",
+      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      cues: ["Sit with leg extended", "Draw letters A-Z with your big toe", "Move only at the ankle", "Keep movements controlled"],
+      modifications: ["Do half the alphabet each session"],
+      contraindications: ["Recent ankle fracture"],
+      tags: ["ankle mobility", "range of motion"],
+    },
   ];
+
+  // Seed plan template (created by clinic admin)
+  const planTemplateId = "template-1";
+  storage.planTemplates.set(planTemplateId, {
+    id: planTemplateId,
+    clinicId: "clinic-1",
+    name: "Lower Back Recovery Program",
+    description: "4-week program for lower back pain relief",
+    items: [
+      {
+        id: "tpl-item-1",
+        exerciseId: "ex-2",
+        sets: 3,
+        reps: 10,
+        holdSeconds: null,
+        restSeconds: 30,
+        frequencyPerDay: 2,
+        daysPerWeek: 5,
+        notes: "Focus on smooth, controlled movements",
+        order: 1,
+      },
+      {
+        id: "tpl-item-2",
+        exerciseId: "ex-3",
+        sets: 3,
+        reps: 12,
+        holdSeconds: null,
+        restSeconds: 45,
+        frequencyPerDay: 1,
+        daysPerWeek: 5,
+        notes: "Squeeze glutes at top for 2 seconds",
+        order: 2,
+      },
+      {
+        id: "tpl-item-3",
+        exerciseId: "ex-6",
+        sets: 2,
+        reps: null,
+        holdSeconds: 10,
+        restSeconds: 30,
+        frequencyPerDay: 1,
+        daysPerWeek: 5,
+        notes: "Hold each side for the full duration",
+        order: 3,
+      },
+    ],
+    createdAt: new Date(Date.now() - 7 * 86400000).toISOString(),
+    updatedAt: new Date(Date.now() - 7 * 86400000).toISOString(),
+  });
+
+  // Seed an assigned plan for the demo patient
+  const planId = "plan-1";
+  storage.plans.set(planId, {
+    id: planId,
+    clinicId: "clinic-1",
+    patientId: "user-1",
+    templateId: planTemplateId,
+    name: "Lower Back Recovery Program",
+    description: "4-week program for lower back pain relief",
+    status: "active",
+    startDate: new Date(Date.now() - 3 * 86400000).toISOString(),
+    endDate: new Date(Date.now() + 25 * 86400000).toISOString(),
+    createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+    updatedAt: new Date(Date.now() - 3 * 86400000).toISOString(),
+  });
+
+  // Seed plan items for the assigned plan
+  storage.planItems.set("plan-item-1", {
+    id: "plan-item-1",
+    planId: planId,
+    exerciseId: "ex-2",
+    sets: 3,
+    reps: 10,
+    holdSeconds: null,
+    restSeconds: 30,
+    frequencyPerDay: 2,
+    daysPerWeek: 5,
+    notes: "Focus on smooth, controlled movements",
+    order: 1,
+  });
+
+  storage.planItems.set("plan-item-2", {
+    id: "plan-item-2",
+    planId: planId,
+    exerciseId: "ex-3",
+    sets: 3,
+    reps: 12,
+    holdSeconds: null,
+    restSeconds: 45,
+    frequencyPerDay: 1,
+    daysPerWeek: 5,
+    notes: "Squeeze glutes at top for 2 seconds",
+    order: 2,
+  });
+
+  storage.planItems.set("plan-item-3", {
+    id: "plan-item-3",
+    planId: planId,
+    exerciseId: "ex-6",
+    sets: 2,
+    reps: null,
+    holdSeconds: 10,
+    restSeconds: 30,
+    frequencyPerDay: 1,
+    daysPerWeek: 5,
+    notes: "Hold each side for the full duration",
+    order: 3,
+  });
+
+  // Seed one completion for yesterday (to show progress)
+  storage.completions.push({
+    id: "completion-1",
+    planItemId: "plan-item-1",
+    planId: planId,
+    patientId: "user-1",
+    completedAt: new Date(Date.now() - 86400000).toISOString(),
+    painScore: 3,
+    rpe: 5,
+    notes: null,
+  });
 
   // Demo user
   storage.users.set("user-1", {
@@ -342,6 +600,262 @@ export async function registerRoutes(app: Express): Promise<Server> {
       clientSecret: "pi_stub_secret",
       success: true,
     });
+  });
+
+  // ==========================================
+  // PLAN & PLAN TEMPLATE ENDPOINTS
+  // ==========================================
+
+  // Get all plan templates (admin)
+  app.get("/api/plan-templates", (_req: Request, res: Response) => {
+    const templates = Array.from(storage.planTemplates.values()).map((template) => ({
+      ...template,
+      itemCount: template.items.length,
+    }));
+    res.json(templates);
+  });
+
+  // Get single plan template with items
+  app.get("/api/plan-templates/:id", (req: Request, res: Response) => {
+    const template = storage.planTemplates.get(req.params.id);
+    if (!template) {
+      return res.status(404).json({ error: "Plan template not found" });
+    }
+    const itemsWithExercises = template.items.map((item) => {
+      const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
+      return { ...item, exercise };
+    });
+    res.json({ ...template, items: itemsWithExercises });
+  });
+
+  // Create plan template (admin)
+  app.post("/api/plan-templates", (req: Request, res: Response) => {
+    const { name, description, items } = req.body;
+
+    if (!name || !items || !Array.isArray(items)) {
+      return res.status(400).json({ error: "Name and items are required" });
+    }
+
+    const templateId = `template-${Date.now()}`;
+    const templateItems: PlanTemplateItem[] = items.map((item: any, index: number) => ({
+      id: `tpl-item-${Date.now()}-${index}`,
+      exerciseId: item.exerciseId,
+      sets: item.sets || 3,
+      reps: item.reps ?? null,
+      holdSeconds: item.holdSeconds ?? null,
+      restSeconds: item.restSeconds ?? null,
+      frequencyPerDay: item.frequencyPerDay ?? null,
+      daysPerWeek: item.daysPerWeek ?? null,
+      notes: item.notes ?? null,
+      order: index + 1,
+    }));
+
+    const template: PlanTemplate = {
+      id: templateId,
+      clinicId: "clinic-1",
+      name,
+      description: description ?? null,
+      items: templateItems,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    storage.planTemplates.set(templateId, template);
+    res.json(template);
+  });
+
+  // Assign plan to patient (admin)
+  app.post("/api/plans/assign", (req: Request, res: Response) => {
+    const { templateId, patientId, startDate, endDate, name, description } = req.body;
+
+    const template = storage.planTemplates.get(templateId);
+    if (!template) {
+      return res.status(404).json({ error: "Plan template not found" });
+    }
+
+    const patient = storage.users.get(patientId);
+    if (!patient) {
+      return res.status(404).json({ error: "Patient not found" });
+    }
+
+    const planId = `plan-${Date.now()}`;
+    const plan: Plan = {
+      id: planId,
+      clinicId: "clinic-1",
+      patientId,
+      templateId,
+      name: name || template.name,
+      description: description || template.description,
+      status: "active",
+      startDate: startDate || new Date().toISOString(),
+      endDate: endDate ?? null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    storage.plans.set(planId, plan);
+
+    template.items.forEach((templateItem, index) => {
+      const planItem: PlanItem = {
+        id: `plan-item-${Date.now()}-${index}`,
+        planId,
+        exerciseId: templateItem.exerciseId,
+        sets: templateItem.sets,
+        reps: templateItem.reps,
+        holdSeconds: templateItem.holdSeconds,
+        restSeconds: templateItem.restSeconds,
+        frequencyPerDay: templateItem.frequencyPerDay,
+        daysPerWeek: templateItem.daysPerWeek,
+        notes: templateItem.notes,
+        order: templateItem.order,
+      };
+      storage.planItems.set(planItem.id, planItem);
+    });
+
+    res.json(plan);
+  });
+
+  // Get today's plan for patient (patient)
+  app.get("/api/plans/today", (_req: Request, res: Response) => {
+    const patientId = "user-1";
+    const now = new Date();
+
+    const activePlans = Array.from(storage.plans.values()).filter(
+      (plan) =>
+        plan.patientId === patientId &&
+        plan.status === "active" &&
+        new Date(plan.startDate) <= now &&
+        (plan.endDate === null || new Date(plan.endDate) >= now)
+    );
+
+    if (activePlans.length === 0) {
+      return res.json(null);
+    }
+
+    const plan = activePlans[0];
+    const items = Array.from(storage.planItems.values())
+      .filter((item) => item.planId === plan.id)
+      .sort((a, b) => a.order - b.order)
+      .map((item) => {
+        const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const todayCompletions = storage.completions.filter(
+          (c) =>
+            c.planItemId === item.id &&
+            new Date(c.completedAt) >= todayStart
+        );
+        return {
+          ...item,
+          exercise,
+          completedToday: todayCompletions.length > 0,
+          completionCount: todayCompletions.length,
+        };
+      });
+
+    const completedCount = items.filter((i) => i.completedToday).length;
+
+    res.json({
+      ...plan,
+      items,
+      progress: {
+        completed: completedCount,
+        total: items.length,
+        percentage: Math.round((completedCount / items.length) * 100),
+      },
+    });
+  });
+
+  // Get all plans for a patient (for admin adherence view)
+  app.get("/api/patients/:patientId/plans", (req: Request, res: Response) => {
+    const { patientId } = req.params;
+
+    const patientPlans = Array.from(storage.plans.values())
+      .filter((plan) => plan.patientId === patientId)
+      .map((plan) => {
+        const items = Array.from(storage.planItems.values()).filter(
+          (item) => item.planId === plan.id
+        );
+        const completions = storage.completions.filter((c) => c.planId === plan.id);
+        return {
+          ...plan,
+          itemCount: items.length,
+          totalCompletions: completions.length,
+          recentCompletions: completions.slice(-5),
+        };
+      });
+
+    res.json(patientPlans);
+  });
+
+  // Get single plan with items and completions
+  app.get("/api/plans/:planId", (req: Request, res: Response) => {
+    const plan = storage.plans.get(req.params.planId);
+    if (!plan) {
+      return res.status(404).json({ error: "Plan not found" });
+    }
+
+    const items = Array.from(storage.planItems.values())
+      .filter((item) => item.planId === plan.id)
+      .sort((a, b) => a.order - b.order)
+      .map((item) => {
+        const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
+        const itemCompletions = storage.completions.filter((c) => c.planItemId === item.id);
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const todayCompletions = itemCompletions.filter(
+          (c) => new Date(c.completedAt) >= todayStart
+        );
+        return {
+          ...item,
+          exercise,
+          completedToday: todayCompletions.length > 0,
+          completionCount: itemCompletions.length,
+          recentCompletion: itemCompletions[itemCompletions.length - 1] || null,
+        };
+      });
+
+    res.json({ ...plan, items });
+  });
+
+  // Complete a plan item (patient)
+  app.post("/api/plans/:planId/items/:itemId/complete", (req: Request, res: Response) => {
+    const { planId, itemId } = req.params;
+    const { painScore, rpe, notes } = req.body;
+    const patientId = "user-1";
+
+    const plan = storage.plans.get(planId);
+    if (!plan) {
+      return res.status(404).json({ error: "Plan not found" });
+    }
+
+    const planItem = storage.planItems.get(itemId);
+    if (!planItem || planItem.planId !== planId) {
+      return res.status(404).json({ error: "Plan item not found" });
+    }
+
+    const completion: Completion = {
+      id: `completion-${Date.now()}`,
+      planItemId: itemId,
+      planId,
+      patientId,
+      completedAt: new Date().toISOString(),
+      painScore: painScore ?? null,
+      rpe: rpe ?? null,
+      notes: notes ?? null,
+    };
+
+    storage.completions.push(completion);
+    res.json(completion);
+  });
+
+  // Get completions for adherence tracking (admin)
+  app.get("/api/plans/:planId/completions", (req: Request, res: Response) => {
+    const { planId } = req.params;
+    const completions = storage.completions
+      .filter((c) => c.planId === planId)
+      .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
+    res.json(completions);
   });
 
   // Health check

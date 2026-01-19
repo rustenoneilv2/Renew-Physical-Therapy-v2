@@ -1,0 +1,69 @@
+Important: the current build is missing a CORE MVP feature: Playlists/Plans with sets & reps (dosage) that can be created and assigned.
+
+Do NOT change the overall architecture. Implement “Plan/Playlist + dosage” end-to-end across backend + mobile + admin with the minimum necessary UI, while keeping the Alo Moves-style UI refactor you were doing.
+
+DEFINITIONS
+- “Playlist/Plan” = a structured home exercise program.
+- A Plan contains PlanItems, each referencing an Exercise + dosage fields:
+  - sets (int)
+  - reps (int) OR holdSeconds (int) (support both, one can be null)
+  - restSeconds (int optional)
+  - frequencyPerDay (int optional)
+  - daysPerWeek (int optional)
+  - notes (string optional)
+
+USER FLOWS (REQUIRED)
+1) Clinician/Admin creates a Plan Template from the exercise library and sets dosage per exercise.
+2) Admin assigns a Plan (from template or ad-hoc) to a Patient.
+3) Patient sees “Today’s Plan” on Home, opens plan, and each exercise shows sets/reps clearly.
+4) Patient can tap an exercise, watch video, then mark the item “Complete” (optionally record pain 0–10 and RPE).
+5) Clinician/Admin can view adherence/completions per patient (basic list is enough for MVP).
+
+BACKEND REQUIREMENTS (NestJS + Prisma)
+- Add/update Prisma models:
+  - PlanTemplate, PlanTemplateItem
+  - Plan, PlanItem
+  - Completion (planItemId, completedAt, painScore, rpe)
+- Add endpoints:
+  - POST /plan-templates (admin) create template with items+dosage
+  - GET /plan-templates (admin)
+  - POST /plans/assign (admin): assign template to patient -> creates Plan + PlanItems
+  - GET /plans/today (patient): returns active plan + items + dosage
+  - POST /plans/:planId/items/:itemId/complete (patient): records completion
+  - GET /patients/:id/plans (admin) basic adherence view (can be simple)
+- Ensure clinic isolation and role guards.
+
+ADMIN PANEL (Next.js)
+- Add “Plans” section:
+  - Patient list (for clinic)
+  - Create plan template (simple form):
+      - search/select exercises
+      - edit dosage fields per selected exercise
+  - Assign to patient (dropdown)
+  - View patient plan + completion history (simple table)
+
+MOBILE (Expo)
+- Home tab:
+  - Add “Today’s Plan” card near top (Alo-like section)
+  - If no plan, show empty state “No plan assigned”
+- Add screens:
+  - PlanScreen: list of items with dosage (sets x reps / hold)
+  - PlanItemDetail: exercise detail + dosage + “Mark Complete”
+- Allow creating a personal playlist too (optional), but MUST support clinician-created assigned plans first.
+
+UI REQUIREMENTS FOR DOSAGE
+- Display format examples:
+  - “3 sets × 12 reps” or “3 sets × 30s hold”
+  - Include rest/frequency in smaller text if present
+- Editing dosage in admin must be easy and not buried.
+
+DELIVERABLE
+- Working end-to-end demo:
+  1) Seed clinic + admin + patient
+  2) Admin creates a plan template with 3 exercises and dosage
+  3) Assigns plan to patient
+  4) Mobile shows it on Home and in Plan screen
+  5) Patient completes one item
+  6) Admin sees completion
+
+Also: keep the Alo Moves-style Home/Library UI upgrade as previously requested (hero rail + horizontal rows + grid + chips), but playlist/plan + dosage is higher priority if you need to choose.
