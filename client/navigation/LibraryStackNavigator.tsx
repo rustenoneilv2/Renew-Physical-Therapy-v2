@@ -18,7 +18,7 @@ export default function LibraryStackNavigator() {
         name="Library"
         component={LibraryScreen}
         options={{
-          headerShown: false,
+          headerTitle: "Exercise Library",
         }}
       />
     </Stack.Navigator>

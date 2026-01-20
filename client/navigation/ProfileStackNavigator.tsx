@@ -18,7 +18,7 @@ export default function ProfileStackNavigator() {
         name="Profile"
         component={ProfileScreen}
         options={{
-          headerShown: false,
+          headerTitle: "Profile",
         }}
       />
     </Stack.Navigator>

@@ -115,7 +115,7 @@ export default function LibraryScreen() {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: insets.top + Spacing.lg, paddingBottom: tabBarHeight + Spacing["3xl"] }
+          { paddingTop: Spacing.md, paddingBottom: tabBarHeight + Spacing["3xl"] }
         ]}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
         showsVerticalScrollIndicator={false}
