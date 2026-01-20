@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, StyleSheet, Pressable, Dimensions } from "react-native";
+import { View, StyleSheet, Pressable, Dimensions, Image, ImageBackground } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import Animated, {
@@ -9,7 +9,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/constants/theme";
+import { Spacing, BorderRadius, BrandColors, PlaceholderImages } from "@/constants/theme";
 
 interface ThumbnailCardProps {
   title: string;
@@ -45,9 +45,8 @@ export function ThumbnailCard({
     transform: [{ scale: scale.value }],
   }));
 
-  const gradientColors = useMemo(() => {
-    const gradient = PlaceholderGradients[index % PlaceholderGradients.length];
-    return gradient as [string, string];
+  const placeholderImage = useMemo(() => {
+    return PlaceholderImages[index % PlaceholderImages.length];
   }, [index]);
 
   const dimensions = useMemo(() => {
@@ -88,11 +87,10 @@ export function ThumbnailCard({
       style={[styles.container, { width: dimensions.width }, animatedStyle]}
     >
       <View style={[styles.thumbnailWrapper, { height: dimensions.height }]}>
-        <LinearGradient
-          colors={gradientColors}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+        <ImageBackground
+          source={placeholderImage}
           style={styles.thumbnail}
+          resizeMode="cover"
         >
           <LinearGradient
             colors={["transparent", "rgba(0,0,0,0.7)"]}
@@ -118,7 +116,7 @@ export function ThumbnailCard({
               </View>
             ) : null}
           </LinearGradient>
-        </LinearGradient>
+        </ImageBackground>
       </View>
 
       <View style={styles.content}>

@@ -5,12 +5,12 @@ import {
   ScrollView,
   Pressable,
   Alert,
+  ImageBackground,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -20,7 +20,7 @@ import { Input } from "@/components/Input";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { apiRequest } from "@/lib/query-client";
-import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/constants/theme";
+import { Spacing, BorderRadius, BrandColors, PlaceholderImages } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -169,14 +169,13 @@ export default function CreatePlaylistScreen() {
                   key={`${item.exerciseId}-${index}`}
                   style={[styles.itemCard, { backgroundColor: theme.backgroundSecondary }]}
                 >
-                  <LinearGradient
-                    colors={PlaceholderGradients[index % PlaceholderGradients.length] as [string, string, ...string[]]}
+                  <ImageBackground
+                    source={PlaceholderImages[index % PlaceholderImages.length]}
                     style={styles.itemThumbnail}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
+                    resizeMode="cover"
                   >
                     <Feather name="play" size={16} color="white" />
-                  </LinearGradient>
+                  </ImageBackground>
                   <View style={styles.itemInfo}>
                     <ThemedText type="body" style={{ fontWeight: '600' }} numberOfLines={1}>
                       {item.exerciseTitle}

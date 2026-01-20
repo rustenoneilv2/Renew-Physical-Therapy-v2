@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Modal,
   Alert,
+  ImageBackground,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -13,13 +14,12 @@ import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Feather } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { apiRequest } from "@/lib/query-client";
-import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/constants/theme";
+import { Spacing, BorderRadius, BrandColors, PlaceholderImages } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -141,11 +141,10 @@ export default function PlanItemDetailScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <LinearGradient
-          colors={PlaceholderGradients[planItem.order % PlaceholderGradients.length] as [string, string, ...string[]]}
+        <ImageBackground
+          source={PlaceholderImages[planItem.order % PlaceholderImages.length]}
           style={styles.thumbnail}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
+          resizeMode="cover"
         >
           <Pressable
             style={styles.playButton}
@@ -160,7 +159,7 @@ export default function PlanItemDetailScreen() {
               <Feather name="play" size={32} color="white" />
             </View>
           </Pressable>
-        </LinearGradient>
+        </ImageBackground>
 
         <View style={styles.detailsSection}>
           <ThemedText type="h1">{exercise?.title || "Exercise"}</ThemedText>
@@ -423,12 +422,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     padding: Spacing.lg,
-    borderRadius: BorderRadius.small,
+    borderRadius: BorderRadius.sm,
     marginBottom: Spacing.md,
   },
   notesCard: {
     padding: Spacing.lg,
-    borderRadius: BorderRadius.small,
+    borderRadius: BorderRadius.sm,
     marginBottom: Spacing.lg,
   },
   cuesSection: {
@@ -453,7 +452,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     padding: Spacing.lg,
-    borderRadius: BorderRadius.small,
+    borderRadius: BorderRadius.sm,
     marginTop: Spacing.xl,
   },
   footer: {

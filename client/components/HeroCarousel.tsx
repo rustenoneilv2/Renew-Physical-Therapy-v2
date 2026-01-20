@@ -6,13 +6,14 @@ import {
   Dimensions,
   NativeSyntheticEvent,
   NativeScrollEvent,
+  ImageBackground,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import { Pressable } from "react-native";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, PlaceholderGradients, BrandColors } from "@/constants/theme";
+import { Spacing, BorderRadius, PlaceholderImages, BrandColors } from "@/constants/theme";
 
 interface HeroItem {
   id: string;
@@ -55,7 +56,7 @@ export function HeroCarousel({ items, onItemPress }: HeroCarouselProps) {
         scrollEventThrottle={16}
       >
         {items.map((item, index) => {
-          const gradientColors = PlaceholderGradients[index % PlaceholderGradients.length] as [string, string];
+          const placeholderImage = PlaceholderImages[index % PlaceholderImages.length];
           return (
             <Pressable
               key={item.id}
@@ -65,11 +66,10 @@ export function HeroCarousel({ items, onItemPress }: HeroCarouselProps) {
                 pressed && { opacity: 0.95, transform: [{ scale: 0.98 }] },
               ]}
             >
-              <LinearGradient
-                colors={gradientColors}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
+              <ImageBackground
+                source={placeholderImage}
                 style={styles.gradient}
+                resizeMode="cover"
               >
                 <LinearGradient
                   colors={["transparent", "rgba(0,0,0,0.8)"]}
@@ -98,7 +98,7 @@ export function HeroCarousel({ items, onItemPress }: HeroCarouselProps) {
                     </ThemedText>
                   </View>
                 </LinearGradient>
-              </LinearGradient>
+              </ImageBackground>
             </Pressable>
           );
         })}

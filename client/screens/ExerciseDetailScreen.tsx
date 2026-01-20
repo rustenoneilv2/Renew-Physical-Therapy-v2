@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef } from "react";
-import { View, ScrollView, StyleSheet, Pressable, Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
+import { View, ScrollView, StyleSheet, Pressable, Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator, ImageBackground } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -12,7 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/constants/theme";
+import { Spacing, BorderRadius, BrandColors, PlaceholderImages } from "@/constants/theme";
 import type { Exercise, Category } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -55,10 +55,10 @@ export default function ExerciseDetailScreen() {
     return categories.find((c) => c.id === exercise.categoryId);
   }, [exercise, categories]);
 
-  const gradientColors = useMemo(() => {
-    // Use a hash of the exerciseId for consistent gradient selection
+  const placeholderImage = useMemo(() => {
+    // Use a hash of the exerciseId for consistent image selection
     const hash = exerciseId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return PlaceholderGradients[hash % PlaceholderGradients.length] as [string, string];
+    return PlaceholderImages[hash % PlaceholderImages.length];
   }, [exerciseId]);
 
   const getDifficultyColor = (difficulty: string) => {
@@ -163,11 +163,10 @@ export default function ExerciseDetailScreen() {
               onPlaybackStatusUpdate={handlePlaybackStatusUpdate}
             />
           ) : (
-            <LinearGradient
-              colors={gradientColors}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
+            <ImageBackground
+              source={placeholderImage}
               style={styles.thumbnail}
+              resizeMode="cover"
             >
               <LinearGradient
                 colors={["transparent", "rgba(0,0,0,0.6)"]}
@@ -183,7 +182,7 @@ export default function ExerciseDetailScreen() {
                   <Feather name="play" size={36} color="#FFFFFF" />
                 </Pressable>
               </LinearGradient>
-            </LinearGradient>
+            </ImageBackground>
           )}
         </View>
 

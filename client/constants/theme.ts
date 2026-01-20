@@ -215,3 +215,15 @@ export const PlaceholderGradients = [
   ["#C97C8C", "#A55A6A"],
   ["#8CC97C", "#6AA55A"],
 ];
+
+// Placeholder exercise images
+export const PlaceholderImages = [
+  require("../assets/images/gym_exercise_workout_750b3d80.jpg"),
+  require("../assets/images/gym_exercise_workout_2297a73e.jpg"),
+  require("../assets/images/gym_exercise_workout_1b78e8e5.jpg"),
+  require("../assets/images/gym_exercise_workout_fff8482f.jpg"),
+  require("../assets/images/gym_exercise_workout_c6bf3a00.jpg"),
+  require("../assets/images/gym_exercise_workout_aa14f580.jpg"),
+  require("../assets/images/gym_exercise_workout_e039b481.jpg"),
+  require("../assets/images/gym_exercise_workout_ffd3571d.jpg"),
+];
