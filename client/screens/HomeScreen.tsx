@@ -59,6 +59,13 @@ interface Category {
   exerciseCount: number;
 }
 
+interface ActivityStats {
+  activeDays: number;
+  completedClasses: number;
+  daysUntilAppointment: number | null;
+  nextAppointment: string | null;
+}
+
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
@@ -76,6 +83,10 @@ export default function HomeScreen() {
 
   const { data: categories = [] } = useQuery<Category[]>({
     queryKey: ["/api/categories"],
+  });
+
+  const { data: activityStats } = useQuery<ActivityStats>({
+    queryKey: ["/api/activity-stats"],
   });
 
   const heroItems = useMemo(() => [
@@ -107,7 +118,6 @@ export default function HomeScreen() {
   };
 
   const continueItems = todaysPlan?.items.filter((item) => !item.completedToday) || [];
-  const recommendedExercises = exercises.slice(0, 6);
   const newExercises = exercises.slice(2, 8);
   const bodyAreas = categories.slice(0, 4);
 
@@ -256,26 +266,44 @@ export default function HomeScreen() {
         ) : null}
 
         <View style={styles.section}>
-          <SectionHeader
-            title="Recommended For You"
-            actionText="See All"
-            onActionPress={() => navigation.navigate("Main", { screen: "LibraryTab" } as any)}
-          />
-          <HorizontalRail>
-            {recommendedExercises.map((exercise, index) => (
-              <ThumbnailCard
-                key={exercise.id}
-                title={exercise.title}
-                difficulty={exercise.difficulty}
-                duration={exercise.duration}
-                onPress={() =>
-                  navigation.navigate("ExerciseDetail", { exerciseId: exercise.id })
-                }
-                size="medium"
-                index={index + 3}
-              />
-            ))}
-          </HorizontalRail>
+          <SectionHeader title="Your Activity" subtitle="Last 30 days" />
+          <View style={styles.activityTracker}>
+            <View style={[styles.activityCard, { backgroundColor: theme.backgroundSecondary }]}>
+              <View style={[styles.activityIconCircle, { backgroundColor: `${BrandColors.teal}20` }]}>
+                <Feather name="calendar" size={20} color={BrandColors.teal} />
+              </View>
+              <ThemedText type="h2" style={styles.activityValue}>
+                {activityStats?.activeDays ?? 0}
+              </ThemedText>
+              <ThemedText type="small" style={{ color: theme.textSecondary }}>
+                Active Days
+              </ThemedText>
+            </View>
+
+            <View style={[styles.activityCard, { backgroundColor: theme.backgroundSecondary }]}>
+              <View style={[styles.activityIconCircle, { backgroundColor: `${BrandColors.orange}20` }]}>
+                <Feather name="clock" size={20} color={BrandColors.orange} />
+              </View>
+              <ThemedText type="h2" style={styles.activityValue}>
+                {activityStats?.daysUntilAppointment ?? "--"}
+              </ThemedText>
+              <ThemedText type="small" style={{ color: theme.textSecondary, textAlign: "center" }}>
+                Days to Appt
+              </ThemedText>
+            </View>
+
+            <View style={[styles.activityCard, { backgroundColor: theme.backgroundSecondary }]}>
+              <View style={[styles.activityIconCircle, { backgroundColor: `${BrandColors.teal}20` }]}>
+                <Feather name="check-circle" size={20} color={BrandColors.teal} />
+              </View>
+              <ThemedText type="h2" style={styles.activityValue}>
+                {activityStats?.completedClasses ?? 0}
+              </ThemedText>
+              <ThemedText type="small" style={{ color: theme.textSecondary }}>
+                Completed
+              </ThemedText>
+            </View>
+          </View>
         </View>
 
         <View style={styles.section}>
@@ -402,5 +430,27 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: Spacing.sectionGap,
+  },
+  activityTracker: {
+    flexDirection: "row",
+    paddingHorizontal: Spacing.screenPadding,
+    gap: Spacing.md,
+  },
+  activityCard: {
+    flex: 1,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.card,
+    alignItems: "center",
+  },
+  activityIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.sm,
+  },
+  activityValue: {
+    marginBottom: Spacing.xs,
   },
 });

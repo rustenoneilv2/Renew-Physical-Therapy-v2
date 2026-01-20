@@ -7,18 +7,26 @@ import { Spacing } from "@/constants/theme";
 
 interface SectionHeaderProps {
   title: string;
+  subtitle?: string;
   actionText?: string;
   onActionPress?: () => void;
 }
 
-export function SectionHeader({ title, actionText, onActionPress }: SectionHeaderProps) {
+export function SectionHeader({ title, subtitle, actionText, onActionPress }: SectionHeaderProps) {
   const { theme } = useTheme();
 
   return (
     <View style={styles.container}>
-      <ThemedText type="h3" style={styles.title}>
-        {title}
-      </ThemedText>
+      <View style={styles.titleContainer}>
+        <ThemedText type="h3" style={styles.title}>
+          {title}
+        </ThemedText>
+        {subtitle ? (
+          <ThemedText type="small" style={{ color: theme.textSecondary, marginLeft: Spacing.sm }}>
+            {subtitle}
+          </ThemedText>
+        ) : null}
+      </View>
       {actionText && onActionPress ? (
         <Pressable
           onPress={onActionPress}
@@ -43,9 +51,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.screenPadding,
     marginBottom: Spacing.lg,
   },
-  title: {
+  titleContainer: {
+    flexDirection: "row",
+    alignItems: "baseline",
     flex: 1,
   },
+  title: {},
   action: {
     flexDirection: "row",
     alignItems: "center",
