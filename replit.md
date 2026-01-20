@@ -14,8 +14,10 @@ Renew Physical Therapy is a private, invite-only mobile application for physical
 
 ### Backend (Express.js)
 - **Framework**: Express.js with TypeScript
-- **Storage**: In-memory storage for MVP (ready for PostgreSQL)
+- **Database**: SQLite with better-sqlite3 (stored in data/renewpt.db)
+- **Video Hosting**: Cloudinary integration with provider abstraction layer
 - **Authentication**: Magic link authentication (simulated in MVP)
+- **Admin Auth**: x-admin-secret header authentication for protected endpoints
 
 ## Key Features
 
@@ -85,9 +87,17 @@ client/
 server/
 ├── index.ts               # Express server setup
 ├── routes.ts              # API endpoints
+├── database.ts            # SQLite database with schema
+├── middleware/
+│   └── admin-auth.ts      # Admin authentication middleware
+├── services/
+│   └── video-hosting.ts   # Video hosting provider abstraction
 └── templates/
     ├── landing-page.html  # QR code landing page
-    └── admin.html         # Therapist admin portal
+    └── admin.html         # Therapist admin portal with CMS
+
+data/
+└── renewpt.db             # SQLite database file
 ```
 
 ## Brand Colors
@@ -151,8 +161,17 @@ server/
 - `GET /api/copays` - List pending copays
 - `POST /api/payments/intent` - Create payment intent
 
-### Admin Portal
-- `GET /admin` - Web-based therapist portal for program creation
+### Videos (Admin Protected)
+- `GET /api/videos` - List all videos
+- `GET /api/videos/:id` - Get video details
+- `POST /api/admin/videos` - Create video (requires x-admin-secret header)
+- `PUT /api/admin/videos/:id` - Update video (requires x-admin-secret header)
+- `DELETE /api/admin/videos/:id` - Delete video (requires x-admin-secret header)
+- `POST /api/admin/videos/upload-params` - Get Cloudinary upload parameters
+
+### Health & Admin
+- `GET /api/health` - System health check (database, video hosting status)
+- `GET /admin` - Web-based therapist portal for content management
 
 ## User Preferences
 
@@ -164,6 +183,14 @@ server/
 
 ## Recent Changes
 
+- **SQLite Database & Video Hosting Backend** (Complete - Jan 2026)
+  - Database: SQLite with better-sqlite3, stored in data/renewpt.db
+  - Database schema: videos, exercises, categories, users, plans, messages tables
+  - Video hosting: Cloudinary integration with provider abstraction layer
+  - Admin auth: x-admin-secret header authentication for protected endpoints
+  - Health endpoint: GET /api/health shows database and video hosting status
+  - Admin portal: Updated with Videos tab, featured toggles, carousel ordering
+  - Admin portal: Admin secret input field in header for authentication
 - **Alo Moves UI Redesign & Full Admin CMS** (Complete - Jan 2026)
   - Library: Hero carousel with featured exercises
   - Library: Body part chip filters (Neck, Shoulders, Back, Hips, Knees, Ankles, Wrists, Core)
@@ -193,13 +220,31 @@ server/
 - Document upload functionality
 - Copay payment UI (Stripe integration stub)
 
+## Admin Authentication
+
+The admin portal uses a simple secret key for authentication:
+- Default secret: `admin-secret-key`
+- Can be configured via `ADMIN_SECRET` environment variable
+- Required header: `x-admin-secret` for protected endpoints
+
+## Video Hosting Configuration
+
+Set these environment variables to enable Cloudinary video hosting:
+- `CLOUDINARY_CLOUD_NAME` - Your Cloudinary cloud name
+- `CLOUDINARY_API_KEY` - Your Cloudinary API key
+- `CLOUDINARY_API_SECRET` - Your Cloudinary API secret
+
+The video hosting service uses a provider abstraction layer that can later switch from Cloudinary to Cloudflare Stream without frontend changes.
+
 ## TODO / Future Enhancements
 
-- [ ] PostgreSQL database integration
+- [x] SQLite database integration (complete)
+- [x] Admin web panel with full CMS (complete)
+- [x] Video hosting with Cloudinary integration (complete)
 - [ ] Real Stripe payment processing
 - [ ] SendGrid/Mailgun email integration
 - [ ] Push notifications
-- [x] Admin web panel (basic HTML portal complete)
 - [ ] Video casting to TV
 - [ ] Health app integration (Apple Health, Google Fit)
 - [ ] Document retention policies
+- [ ] Migration to PostgreSQL for production

@@ -222,9 +222,14 @@
     <nav class="nav-tabs">
       <button class="nav-tab active" data-page="exercises">Exercises</button>
       <button class="nav-tab" data-page="categories">Categories</button>
+      <button class="nav-tab" data-page="videos">Videos</button>
       <button class="nav-tab" data-page="programs">Programs</button>
       <button class="nav-tab" data-page="patients">Patients</button>
     </nav>
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <input type="password" class="form-input" id="adminSecret" placeholder="Admin Secret" style="width: 150px; padding: 8px 12px;">
+      <div id="authStatus" style="width: 12px; height: 12px; border-radius: 50%; background: #EF5350;"></div>
+    </div>
   </header>
 
   <main class="main">
@@ -271,6 +276,31 @@
       </div>
       
       <div class="item-list" id="programList"></div>
+    </div>
+
+    <!-- Videos Page -->
+    <div id="videosPage" class="page hidden">
+      <div class="section-header">
+        <h1 class="page-title">Video Management</h1>
+        <button class="btn btn-primary" onclick="showVideoModal()">+ Upload Video</button>
+      </div>
+      
+      <div class="card" style="margin-bottom: 24px;">
+        <div class="card-header">
+          <div class="card-title">Video Hosting Status</div>
+        </div>
+        <div id="videoHostingStatus" style="color: rgba(255,255,255,0.7);">Checking...</div>
+      </div>
+      
+      <div class="section">
+        <h3 style="margin-bottom: 16px;">Featured Videos (Carousel)</h3>
+        <div class="item-list" id="featuredVideoList"></div>
+      </div>
+      
+      <div class="section">
+        <h3 style="margin-bottom: 16px;">All Videos</h3>
+        <div class="item-list" id="videoList"></div>
+      </div>
     </div>
 
     <!-- Patients Page -->
@@ -334,6 +364,26 @@
             <button type="button" class="btn btn-secondary btn-sm" onclick="addTag()">Add</button>
           </div>
           <div class="chip-container" id="tagContainer"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Difficulty</label>
+            <select class="form-select" id="exerciseDifficulty">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Carousel Order</label>
+            <input type="number" class="form-input" id="exerciseCarouselOrder" placeholder="1, 2, 3...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="exerciseFeatured" style="width: 18px; height: 18px;">
+            <span>Featured in carousel</span>
+          </label>
         </div>
         <div style="display: flex; gap: 12px; margin-top: 24px;">
           <button type="button" class="btn btn-secondary" onclick="hideExerciseModal()">Cancel</button>
@@ -404,6 +454,60 @@
     </div>
   </div>
 
+  <!-- Video Modal -->
+  <div id="videoModal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="videoModalTitle">Upload Video</h2>
+        <button class="modal-close" onclick="hideVideoModal()">&times;</button>
+      </div>
+      <form id="videoForm">
+        <input type="hidden" id="videoId">
+        <div class="form-group">
+          <label class="form-label">Video Title *</label>
+          <input type="text" class="form-input" id="videoTitle" placeholder="e.g., Hip Flexor Stretch Demo" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" id="videoDescription" placeholder="Video description..."></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Thumbnail URL</label>
+          <input type="url" class="form-input" id="videoThumbnailUrl" placeholder="https://...">
+          <small style="color: rgba(255,255,255,0.5); font-size: 11px;">Upload to Cloudinary or paste external URL</small>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Video URL (Playback)</label>
+          <input type="url" class="form-input" id="videoPlaybackUrl" placeholder="https://...">
+          <small style="color: rgba(255,255,255,0.5); font-size: 11px;">Direct link to video file or streaming URL</small>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Provider</label>
+            <select class="form-select" id="videoProvider">
+              <option value="cloudinary">Cloudinary</option>
+              <option value="external">External URL</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Carousel Order</label>
+            <input type="number" class="form-input" id="videoCarouselOrder" placeholder="1, 2, 3...">
+          </div>
+        </div>
+        <div class="form-group">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="videoFeatured" style="width: 18px; height: 18px;">
+            <span>Featured in carousel</span>
+          </label>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" onclick="hideVideoModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex:1">Save Video</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
   <script>
@@ -411,9 +515,35 @@
     let categories = [];
     let patients = [];
     let programs = [];
+    let videos = [];
     let currentTags = [];
     let selectedProgramExercises = [];
     let activeFilter = null;
+
+    function getAdminSecret() {
+      return document.getElementById('adminSecret').value;
+    }
+
+    function getAdminHeaders() {
+      return {
+        'Content-Type': 'application/json',
+        'x-admin-secret': getAdminSecret()
+      };
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        document.getElementById('videoHostingStatus').innerHTML = `
+          <div>Database: <strong style="color: #3CAE85;">${data.database}</strong></div>
+          <div>Video Hosting: <strong style="color: ${data.videoHosting === 'configured' ? '#3CAE85' : '#EF5350'};">${data.videoHosting}</strong></div>
+          ${data.videoHosting !== 'configured' ? '<div style="margin-top: 8px; font-size: 12px;">Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET to enable uploads.</div>' : ''}
+        `;
+      } catch (err) {
+        document.getElementById('videoHostingStatus').innerHTML = '<span style="color: #EF5350;">Failed to connect</span>';
+      }
+    }
 
     // API calls
     async function fetchExercises() {
@@ -578,10 +708,14 @@
         document.getElementById('exerciseCues').value = exercise.cues?.join('\n') || '';
         document.getElementById('exerciseModifications').value = exercise.modifications?.join('\n') || '';
         document.getElementById('exerciseContraindications').value = exercise.contraindications?.join('\n') || '';
+        document.getElementById('exerciseDifficulty').value = exercise.difficulty || 'Beginner';
+        document.getElementById('exerciseCarouselOrder').value = exercise.carouselOrder || '';
+        document.getElementById('exerciseFeatured').checked = exercise.isFeatured || false;
         currentTags = exercise.tags || [];
       } else {
         document.getElementById('exerciseForm').reset();
         document.getElementById('exerciseId').value = '';
+        document.getElementById('exerciseFeatured').checked = false;
         currentTags = [];
       }
       renderTags();
@@ -611,6 +745,7 @@
     document.getElementById('exerciseForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('exerciseId').value;
+      const carouselOrder = document.getElementById('exerciseCarouselOrder').value;
       const data = {
         title: document.getElementById('exerciseTitle').value,
         categoryId: document.getElementById('exerciseCategory').value,
@@ -621,7 +756,9 @@
         modifications: document.getElementById('exerciseModifications').value.split('\n').filter(Boolean),
         contraindications: document.getElementById('exerciseContraindications').value.split('\n').filter(Boolean),
         tags: currentTags,
-        difficulty: 'Beginner'
+        difficulty: document.getElementById('exerciseDifficulty').value,
+        isFeatured: document.getElementById('exerciseFeatured').checked,
+        carouselOrder: carouselOrder ? parseInt(carouselOrder) : null
       };
       
       try {
@@ -816,11 +953,155 @@
       setTimeout(() => toast.classList.remove('show'), 3000);
     }
 
+    // Video CRUD
+    async function fetchVideos() {
+      try {
+        const res = await fetch('/api/videos');
+        videos = await res.json();
+        renderVideos();
+      } catch (err) {
+        console.error('Failed to fetch videos:', err);
+      }
+    }
+
+    function renderVideos() {
+      const featuredList = document.getElementById('featuredVideoList');
+      const allList = document.getElementById('videoList');
+      
+      const featured = videos.filter(v => v.isFeatured).sort((a, b) => (a.carouselOrder || 999) - (b.carouselOrder || 999));
+      const nonFeatured = videos.filter(v => !v.isFeatured);
+      
+      if (featured.length === 0) {
+        featuredList.innerHTML = '<div class="empty-state">No featured videos. Mark videos as featured to show in carousel.</div>';
+      } else {
+        featuredList.innerHTML = featured.map(v => `
+          <div class="item-row">
+            <div class="item-info">
+              <div class="item-title">${v.title} <span style="color: #3CAE85; font-size: 12px;">#${v.carouselOrder || '-'}</span></div>
+              <div class="item-meta">${v.provider || 'unknown'} | ${new Date(v.createdAt).toLocaleDateString()}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-secondary btn-sm" onclick="editVideo('${v.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteVideo('${v.id}')">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      if (nonFeatured.length === 0) {
+        allList.innerHTML = '<div class="empty-state">No videos uploaded yet.</div>';
+      } else {
+        allList.innerHTML = nonFeatured.map(v => `
+          <div class="item-row">
+            <div class="item-info">
+              <div class="item-title">${v.title}</div>
+              <div class="item-meta">${v.provider || 'unknown'} | ${new Date(v.createdAt).toLocaleDateString()}</div>
+            </div>
+            <div class="item-actions">
+              <button class="btn btn-secondary btn-sm" onclick="editVideo('${v.id}')">Edit</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteVideo('${v.id}')">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function showVideoModal(video = null) {
+      document.getElementById('videoModal').classList.remove('hidden');
+      document.getElementById('videoModalTitle').textContent = video ? 'Edit Video' : 'Upload Video';
+      
+      if (video) {
+        document.getElementById('videoId').value = video.id;
+        document.getElementById('videoTitle').value = video.title;
+        document.getElementById('videoDescription').value = video.description || '';
+        document.getElementById('videoThumbnailUrl').value = video.thumbnailUrl || '';
+        document.getElementById('videoPlaybackUrl').value = video.playbackUrl || '';
+        document.getElementById('videoProvider').value = video.provider || 'cloudinary';
+        document.getElementById('videoCarouselOrder').value = video.carouselOrder || '';
+        document.getElementById('videoFeatured').checked = video.isFeatured || false;
+      } else {
+        document.getElementById('videoForm').reset();
+        document.getElementById('videoId').value = '';
+        document.getElementById('videoFeatured').checked = false;
+      }
+    }
+
+    function hideVideoModal() {
+      document.getElementById('videoModal').classList.add('hidden');
+    }
+
+    function editVideo(id) {
+      const v = videos.find(vid => vid.id === id);
+      if (v) showVideoModal(v);
+    }
+
+    async function deleteVideo(id) {
+      if (!confirm('Delete this video?')) return;
+      const secret = getAdminSecret();
+      if (!secret) {
+        showToast('Enter admin secret first', true);
+        return;
+      }
+      try {
+        const res = await fetch(`/api/admin/videos/${id}`, { 
+          method: 'DELETE',
+          headers: { 'x-admin-secret': secret }
+        });
+        if (!res.ok) throw new Error('Failed');
+        showToast('Video deleted');
+        fetchVideos();
+      } catch (err) {
+        showToast('Failed to delete', true);
+      }
+    }
+
+    document.getElementById('videoForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const secret = getAdminSecret();
+      if (!secret) {
+        showToast('Enter admin secret first', true);
+        return;
+      }
+      
+      const id = document.getElementById('videoId').value;
+      const carouselOrder = document.getElementById('videoCarouselOrder').value;
+      const data = {
+        title: document.getElementById('videoTitle').value,
+        description: document.getElementById('videoDescription').value,
+        thumbnailUrl: document.getElementById('videoThumbnailUrl').value,
+        playbackUrl: document.getElementById('videoPlaybackUrl').value,
+        provider: document.getElementById('videoProvider').value,
+        isFeatured: document.getElementById('videoFeatured').checked,
+        carouselOrder: carouselOrder ? parseInt(carouselOrder) : null
+      };
+      
+      try {
+        const url = id ? `/api/admin/videos/${id}` : '/api/admin/videos';
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: getAdminHeaders(),
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.error || 'Failed');
+        }
+        showToast(id ? 'Video updated' : 'Video created');
+        hideVideoModal();
+        fetchVideos();
+      } catch (err) {
+        showToast(err.message || 'Failed to save', true);
+      }
+    });
+
     // Initialize
     fetchExercises();
     fetchCategories();
     fetchPatients();
     fetchPrograms();
+    fetchVideos();
+    checkHealth();
   </script>
 </body>
 </html>
