@@ -47,7 +47,7 @@ export function Chip({ label, selected = false, onPress }: ChipProps) {
         type="small"
         style={[
           styles.label,
-          { color: selected ? "#FFFFFF" : theme.textSecondary },
+          { color: selected ? "#FFFFFF" : theme.text },
         ]}
       >
         {label}

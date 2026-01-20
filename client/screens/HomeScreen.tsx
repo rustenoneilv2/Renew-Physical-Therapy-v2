@@ -115,219 +115,234 @@ export default function HomeScreen() {
   const totalCount = todaysPlan?.progress.total || 0;
 
   return (
-    <ScrollView
-      style={[styles.container, { backgroundColor: theme.backgroundRoot }]}
-      contentContainerStyle={[
-        styles.content,
-        {
-          paddingTop: insets.top + Spacing.lg,
-          paddingBottom: tabBarHeight + Spacing["3xl"],
-        },
-      ]}
-      scrollIndicatorInsets={{ bottom: insets.bottom }}
-      showsVerticalScrollIndicator={false}
-      refreshControl={
-        <RefreshControl
-          refreshing={isRefetching}
-          onRefresh={() => refetchPlan()}
-          tintColor={BrandColors.teal}
-        />
-      }
-    >
-      <View style={styles.brandHeader}>
-        <Image 
-          source={iconImage}
-          style={styles.iconLogo}
-          resizeMode="contain"
-        />
-        <Image 
-          source={textLogoImage}
-          style={styles.textLogo}
-          resizeMode="contain"
-        />
-      </View>
-
-      <View style={styles.welcome}>
-        <ThemedText type="body" style={{ color: theme.textSecondary }}>
-          Welcome back,
-        </ThemedText>
-        <ThemedText type="h1">{user?.name || "Patient"}</ThemedText>
-      </View>
-
-      <HeroCarousel
-        items={heroItems}
-        onItemPress={(id) => {
-          const exercise = exercises[0];
-          if (exercise) {
-            navigation.navigate("ExerciseDetail", { exerciseId: exercise.id });
-          }
-        }}
+    <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
+      <Image 
+        source={iconImage}
+        style={styles.backgroundIcon}
+        resizeMode="contain"
       />
-
-      {todaysPlan ? (
-        <Pressable
-          style={styles.planProgress}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            navigation.navigate("Plan", { planId: todaysPlan.id });
-          }}
-        >
-          <View style={[styles.planCard, { backgroundColor: theme.backgroundSecondary }]}>
-            <View style={styles.planHeader}>
-              <View style={{ flex: 1 }}>
-                <View style={styles.planTitleRow}>
-                  <ThemedText type="h3">Today's Plan</ThemedText>
-                  <Feather name="chevron-right" size={20} color={theme.textMuted} />
-                </View>
-                <ThemedText type="body" style={{ color: BrandColors.teal, marginTop: 2 }}>
-                  {todaysPlan.name}
-                </ThemedText>
-                <ThemedText
-                  type="small"
-                  style={{ color: theme.textSecondary, marginTop: 4 }}
-                >
-                  {completedCount} of {totalCount} completed
-                </ThemedText>
-              </View>
-              <View style={styles.progressCircle}>
-                <ThemedText type="h3" style={{ color: BrandColors.orange }}>
-                  {todaysPlan.progress.percentage}%
-                </ThemedText>
-              </View>
-            </View>
-            <View style={[styles.progressBar, { backgroundColor: theme.backgroundTertiary }]}>
-              <View
-                style={[
-                  styles.progressFill,
-                  {
-                    backgroundColor: BrandColors.orange,
-                    width: `${todaysPlan.progress.percentage}%`,
-                  },
-                ]}
-              />
-            </View>
-          </View>
-        </Pressable>
-      ) : !planLoading ? (
-        <View style={styles.planProgress}>
-          <View style={[styles.emptyPlanCard, { backgroundColor: theme.backgroundSecondary }]}>
-            <Feather name="clipboard" size={32} color={theme.textMuted} />
-            <ThemedText type="body" style={{ color: theme.textSecondary, marginTop: Spacing.md, textAlign: "center" }}>
-              No plan assigned yet
-            </ThemedText>
-            <ThemedText type="caption" style={{ color: theme.textMuted, marginTop: Spacing.xs, textAlign: "center" }}>
-              Your therapist will create a personalized plan for you
-            </ThemedText>
-          </View>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.content,
+          {
+            paddingTop: insets.top + Spacing.lg,
+            paddingBottom: tabBarHeight + Spacing["3xl"],
+          },
+        ]}
+        scrollIndicatorInsets={{ bottom: insets.bottom }}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => refetchPlan()}
+            tintColor={BrandColors.teal}
+          />
+        }
+      >
+        <View style={styles.brandHeader}>
+          <Image 
+            source={textLogoImage}
+            style={styles.textLogo}
+            resizeMode="contain"
+          />
         </View>
-      ) : null}
 
-      {continueItems.length > 0 ? (
+        <View style={styles.welcome}>
+          <ThemedText type="body" style={{ color: theme.textSecondary }}>
+            Welcome back,
+          </ThemedText>
+          <ThemedText type="h1">{user?.name || "Patient"}</ThemedText>
+        </View>
+
+        <HeroCarousel
+          items={heroItems}
+          onItemPress={(id) => {
+            const exercise = exercises[0];
+            if (exercise) {
+              navigation.navigate("ExerciseDetail", { exerciseId: exercise.id });
+            }
+          }}
+        />
+
+        {todaysPlan ? (
+          <Pressable
+            style={styles.planProgress}
+            onPress={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+              navigation.navigate("Plan", { planId: todaysPlan.id });
+            }}
+          >
+            <View style={[styles.planCard, { backgroundColor: theme.backgroundSecondary }]}>
+              <View style={styles.planHeader}>
+                <View style={{ flex: 1 }}>
+                  <View style={styles.planTitleRow}>
+                    <ThemedText type="h3">Today's Plan</ThemedText>
+                    <Feather name="chevron-right" size={20} color={theme.textMuted} />
+                  </View>
+                  <ThemedText type="body" style={{ color: BrandColors.teal, marginTop: 2 }}>
+                    {todaysPlan.name}
+                  </ThemedText>
+                  <ThemedText
+                    type="small"
+                    style={{ color: theme.textSecondary, marginTop: 4 }}
+                  >
+                    {completedCount} of {totalCount} completed
+                  </ThemedText>
+                </View>
+                <View style={styles.progressCircle}>
+                  <ThemedText type="h3" style={{ color: BrandColors.orange }}>
+                    {todaysPlan.progress.percentage}%
+                  </ThemedText>
+                </View>
+              </View>
+              <View style={[styles.progressBar, { backgroundColor: theme.backgroundTertiary }]}>
+                <View
+                  style={[
+                    styles.progressFill,
+                    {
+                      backgroundColor: BrandColors.orange,
+                      width: `${todaysPlan.progress.percentage}%`,
+                    },
+                  ]}
+                />
+              </View>
+            </View>
+          </Pressable>
+        ) : !planLoading ? (
+          <View style={styles.planProgress}>
+            <View style={[styles.emptyPlanCard, { backgroundColor: theme.backgroundSecondary }]}>
+              <Feather name="clipboard" size={32} color={theme.textMuted} />
+              <ThemedText type="body" style={{ color: theme.textSecondary, marginTop: Spacing.md, textAlign: "center" }}>
+                No plan assigned yet
+              </ThemedText>
+              <ThemedText type="caption" style={{ color: theme.textMuted, marginTop: Spacing.xs, textAlign: "center" }}>
+                Your therapist will create a personalized plan for you
+              </ThemedText>
+            </View>
+          </View>
+        ) : null}
+
+        {continueItems.length > 0 ? (
+          <View style={styles.section}>
+            <SectionHeader 
+              title="Continue Your Plan" 
+              actionText="View All"
+              onActionPress={() => navigation.navigate("Plan", { planId: todaysPlan?.id })}
+            />
+            <HorizontalRail>
+              {continueItems.map((item, index) => {
+                const exercise = item.exercise;
+                if (!exercise) return null;
+                return (
+                  <ThumbnailCard
+                    key={item.id}
+                    title={exercise.title}
+                    subtitle={getDosageText(item)}
+                    duration={exercise.duration}
+                    onPress={() =>
+                      navigation.navigate("PlanItemDetail", { 
+                        planId: item.planId, 
+                        itemId: item.id 
+                      })
+                    }
+                    size="medium"
+                    index={index}
+                  />
+                );
+              })}
+            </HorizontalRail>
+          </View>
+        ) : null}
+
         <View style={styles.section}>
-          <SectionHeader 
-            title="Continue Your Plan" 
-            actionText="View All"
-            onActionPress={() => navigation.navigate("Plan", { planId: todaysPlan?.id })}
+          <SectionHeader
+            title="Recommended For You"
+            actionText="See All"
+            onActionPress={() => navigation.navigate("Main", { screen: "LibraryTab" } as any)}
           />
           <HorizontalRail>
-            {continueItems.map((item, index) => {
-              const exercise = item.exercise;
-              if (!exercise) return null;
-              return (
-                <ThumbnailCard
-                  key={item.id}
-                  title={exercise.title}
-                  subtitle={getDosageText(item)}
-                  duration={exercise.duration}
-                  onPress={() =>
-                    navigation.navigate("PlanItemDetail", { 
-                      planId: item.planId, 
-                      itemId: item.id 
-                    })
-                  }
-                  size="medium"
-                  index={index}
-                />
-              );
-            })}
+            {recommendedExercises.map((exercise, index) => (
+              <ThumbnailCard
+                key={exercise.id}
+                title={exercise.title}
+                difficulty={exercise.difficulty}
+                duration={exercise.duration}
+                onPress={() =>
+                  navigation.navigate("ExerciseDetail", { exerciseId: exercise.id })
+                }
+                size="medium"
+                index={index + 3}
+              />
+            ))}
           </HorizontalRail>
         </View>
-      ) : null}
 
-      <View style={styles.section}>
-        <SectionHeader
-          title="Recommended For You"
-          actionText="See All"
-          onActionPress={() => navigation.navigate("Main", { screen: "LibraryTab" } as any)}
-        />
-        <HorizontalRail>
-          {recommendedExercises.map((exercise, index) => (
-            <ThumbnailCard
-              key={exercise.id}
-              title={exercise.title}
-              difficulty={exercise.difficulty}
-              duration={exercise.duration}
-              onPress={() =>
-                navigation.navigate("ExerciseDetail", { exerciseId: exercise.id })
-              }
-              size="medium"
-              index={index + 3}
-            />
-          ))}
-        </HorizontalRail>
-      </View>
+        <View style={styles.section}>
+          <SectionHeader title="New This Week" />
+          <HorizontalRail>
+            {newExercises.map((exercise, index) => (
+              <ThumbnailCard
+                key={exercise.id}
+                title={exercise.title}
+                subtitle={categories.find((c) => c.id === exercise.categoryId)?.name}
+                duration={exercise.duration}
+                onPress={() =>
+                  navigation.navigate("ExerciseDetail", { exerciseId: exercise.id })
+                }
+                size="small"
+                index={index + 6}
+              />
+            ))}
+          </HorizontalRail>
+        </View>
 
-      <View style={styles.section}>
-        <SectionHeader title="New This Week" />
-        <HorizontalRail>
-          {newExercises.map((exercise, index) => (
-            <ThumbnailCard
-              key={exercise.id}
-              title={exercise.title}
-              subtitle={categories.find((c) => c.id === exercise.categoryId)?.name}
-              duration={exercise.duration}
-              onPress={() =>
-                navigation.navigate("ExerciseDetail", { exerciseId: exercise.id })
-              }
-              size="small"
-              index={index + 6}
-            />
-          ))}
-        </HorizontalRail>
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader
-          title="Browse by Body Area"
-          actionText="View All"
-          onActionPress={() => navigation.navigate("Main", { screen: "LibraryTab" } as any)}
-        />
-        <HorizontalRail>
-          {bodyAreas.map((category, index) => (
-            <ThumbnailCard
-              key={category.id}
-              title={category.name}
-              subtitle={`${category.exerciseCount} exercises`}
-              onPress={() =>
-                navigation.navigate("ExerciseList", {
-                  categoryId: category.id,
-                  categoryName: category.name,
-                })
-              }
-              size="medium"
-              showPlayButton={false}
-              index={index}
-            />
-          ))}
-        </HorizontalRail>
-      </View>
-    </ScrollView>
+        <View style={styles.section}>
+          <SectionHeader
+            title="Browse by Body Area"
+            actionText="View All"
+            onActionPress={() => navigation.navigate("Main", { screen: "LibraryTab" } as any)}
+          />
+          <HorizontalRail>
+            {bodyAreas.map((category, index) => (
+              <ThumbnailCard
+                key={category.id}
+                title={category.name}
+                subtitle={`${category.exerciseCount} exercises`}
+                onPress={() =>
+                  navigation.navigate("ExerciseList", {
+                    categoryId: category.id,
+                    categoryName: category.name,
+                  })
+                }
+                size="medium"
+                showPlayButton={false}
+                index={index}
+              />
+            ))}
+          </HorizontalRail>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  backgroundIcon: {
+    position: "absolute",
+    top: 80,
+    right: -40,
+    width: 200,
+    height: 200,
+    opacity: 0.06,
+    zIndex: 0,
+  },
+  scrollView: {
+    flex: 1,
+    zIndex: 1,
   },
   content: {},
   brandHeader: {
@@ -336,15 +351,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: Spacing.screenPadding,
     marginBottom: Spacing.lg,
-    gap: Spacing.md,
-  },
-  iconLogo: {
-    width: 40,
-    height: 40,
   },
   textLogo: {
-    width: 180,
-    height: 40,
+    width: 200,
+    height: 44,
   },
   welcome: {
     paddingHorizontal: Spacing.screenPadding,
