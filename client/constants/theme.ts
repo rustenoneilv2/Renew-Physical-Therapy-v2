@@ -103,20 +103,20 @@ export const Spacing = {
   sectionGap: 32,
 };
 
-// Premium border radii
+// Rectangular edges (90-degree corners)
 export const BorderRadius = {
-  xs: 6,
-  sm: 10,
-  md: 14,
-  lg: 18,
-  xl: 22,
-  "2xl": 28,
-  "3xl": 36,
+  xs: 0,
+  sm: 0,
+  md: 0,
+  lg: 0,
+  xl: 0,
+  "2xl": 0,
+  "3xl": 0,
   full: 9999,
-  card: 16,
-  button: 12,
-  chip: 20,
-  thumbnail: 12,
+  card: 0,
+  button: 0,
+  chip: 0,
+  thumbnail: 0,
 };
 
 // Premium typography scale
