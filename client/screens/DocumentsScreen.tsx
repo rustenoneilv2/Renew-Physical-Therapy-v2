@@ -1,9 +1,10 @@
 import React, { useState } from "react";
-import { View, FlatList, StyleSheet, Pressable, Image, Alert } from "react-native";
+import { View, FlatList, StyleSheet, Pressable, Image, Alert, Platform } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { Feather } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
+import * as DocumentPicker from "expo-document-picker";
 import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { EmptyState } from "@/components/EmptyState";
@@ -17,8 +18,46 @@ export default function DocumentsScreen() {
   const { theme } = useTheme();
 
   const [documents, setDocuments] = useState<Document[]>([]);
+  const [selectedDocType, setSelectedDocType] = useState<"insurance_card" | "id" | "other" | null>(null);
 
-  const pickImage = async (type: "insurance_card" | "id" | "other") => {
+  const addDocument = (uri: string, type: "insurance_card" | "id" | "other") => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    
+    const newDoc: Document = {
+      id: `doc-${Date.now()}`,
+      userId: "user-1",
+      type,
+      label: type === "insurance_card" ? "Insurance Card" : type === "id" ? "ID" : "Document",
+      imageUri: uri,
+      uploadedAt: new Date().toISOString(),
+      status: "pending",
+    };
+    
+    setDocuments((prev) => [...prev, newDoc]);
+  };
+
+  const takePhoto = async (type: "insurance_card" | "id" | "other") => {
+    const { status } = await ImagePicker.requestCameraPermissionsAsync();
+    
+    if (status !== "granted") {
+      Alert.alert(
+        "Permission Required",
+        "Please allow camera access to take photos of documents."
+      );
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      addDocument(result.assets[0].uri, type);
+    }
+  };
+
+  const pickFromPhotos = async (type: "insurance_card" | "id" | "other") => {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     
     if (status !== "granted") {
@@ -36,20 +75,38 @@ export default function DocumentsScreen() {
     });
 
     if (!result.canceled && result.assets[0]) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      
-      const newDoc: Document = {
-        id: `doc-${Date.now()}`,
-        userId: "user-1",
-        type,
-        label: type === "insurance_card" ? "Insurance Card" : type === "id" ? "ID" : "Document",
-        imageUri: result.assets[0].uri,
-        uploadedAt: new Date().toISOString(),
-        status: "pending",
-      };
-      
-      setDocuments((prev) => [...prev, newDoc]);
+      addDocument(result.assets[0].uri, type);
     }
+  };
+
+  const pickFromFiles = async (type: "insurance_card" | "id" | "other") => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: ["image/*", "application/pdf"],
+        copyToCacheDirectory: true,
+      });
+
+      if (!result.canceled && result.assets[0]) {
+        addDocument(result.assets[0].uri, type);
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to pick document. Please try again.");
+    }
+  };
+
+  const showSourceOptions = (type: "insurance_card" | "id" | "other") => {
+    const options = [
+      { text: "Take Photo", onPress: () => takePhoto(type) },
+      { text: "Choose from Photos", onPress: () => pickFromPhotos(type) },
+      { text: "Choose from Files", onPress: () => pickFromFiles(type) },
+      { text: "Cancel", style: "cancel" as const },
+    ];
+
+    Alert.alert(
+      "Upload Source",
+      "How would you like to upload?",
+      options
+    );
   };
 
   const showUploadOptions = () => {
@@ -57,9 +114,9 @@ export default function DocumentsScreen() {
       "Upload Document",
       "Select document type",
       [
-        { text: "Insurance Card", onPress: () => pickImage("insurance_card") },
-        { text: "ID", onPress: () => pickImage("id") },
-        { text: "Other", onPress: () => pickImage("other") },
+        { text: "Insurance Card", onPress: () => showSourceOptions("insurance_card") },
+        { text: "ID", onPress: () => showSourceOptions("id") },
+        { text: "Other", onPress: () => showSourceOptions("other") },
         { text: "Cancel", style: "cancel" },
       ]
     );
