@@ -126,7 +126,7 @@ export default function SelectExerciseScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <View style={[styles.searchContainer, { paddingTop: headerHeight + Spacing.md }]}>
+      <View style={[styles.searchContainer, { paddingTop: headerHeight + Spacing.sm }]}>
         <View style={[styles.searchBar, { backgroundColor: theme.backgroundSecondary }]}>
           <Feather name="search" size={18} color={theme.textMuted} />
           <TextInput
