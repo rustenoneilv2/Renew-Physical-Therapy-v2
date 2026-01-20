@@ -11,7 +11,6 @@ import {
   ImageBackground,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
@@ -48,7 +47,6 @@ interface PlaylistItem {
 
 export default function SelectExerciseScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const { theme } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const route = useRoute<RouteProps>();
@@ -126,7 +124,7 @@ export default function SelectExerciseScreen() {
 
   return (
     <ThemedView style={styles.container}>
-      <View style={[styles.searchContainer, { paddingTop: headerHeight + Spacing.sm }]}>
+      <View style={[styles.searchContainer, { paddingTop: Spacing.md }]}>
         <View style={[styles.searchBar, { backgroundColor: theme.backgroundSecondary }]}>
           <Feather name="search" size={18} color={theme.textMuted} />
           <TextInput
