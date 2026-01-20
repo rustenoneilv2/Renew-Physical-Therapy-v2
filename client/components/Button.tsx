@@ -18,6 +18,7 @@ interface ButtonProps {
   disabled?: boolean;
   loading?: boolean;
   variant?: "primary" | "secondary" | "outline";
+  testID?: string;
 }
 
 const springConfig: WithSpringConfig = {
@@ -37,6 +38,7 @@ export function Button({
   disabled = false,
   loading = false,
   variant = "primary",
+  testID,
 }: ButtonProps) {
   const { theme } = useTheme();
   const scale = useSharedValue(1);
@@ -80,6 +82,7 @@ export function Button({
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled || loading}
+      testID={testID}
       style={[
         styles.button,
         {

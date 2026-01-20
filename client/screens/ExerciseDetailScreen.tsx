@@ -342,7 +342,7 @@ export default function ExerciseDetailScreen() {
           behavior={Platform.OS === "ios" ? "padding" : "height"}
           style={styles.modalOverlay}
         >
-          <View style={[styles.modalContent, { backgroundColor: theme.background }]}>
+          <View style={[styles.modalContent, { backgroundColor: theme.backgroundDefault }]}>
             <View style={styles.modalHeader}>
               <ThemedText type="h3">Set Dosage</ThemedText>
               <Pressable onPress={() => setShowDosageModal(false)}>

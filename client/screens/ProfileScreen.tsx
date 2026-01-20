@@ -6,13 +6,14 @@ import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Haptics from "expo-haptics";
+import { useQuery } from "@tanstack/react-query";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { ThemedText } from "@/components/ThemedText";
 import { ProfileRow } from "@/components/ProfileRow";
 import { useTheme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
-import { sampleCopays } from "@/data/mockData";
+import type { CopayRequest } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -24,7 +25,12 @@ export default function ProfileScreen() {
   const navigation = useNavigation<NavigationProp>();
   const { user, logout } = useAuth();
 
-  const pendingCopays = sampleCopays.filter((c) => c.status === "pending").length;
+  // Fetch copays from API
+  const { data: copays = [] } = useQuery<CopayRequest[]>({
+    queryKey: ["/api/copays"],
+  });
+
+  const pendingCopays = copays.filter((c) => c.status === "pending").length;
 
   const handleLogout = () => {
     Alert.alert(
