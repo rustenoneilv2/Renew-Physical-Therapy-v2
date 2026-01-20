@@ -109,7 +109,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
       clinicId: user.clinic_id,
       clinicName: user.clinic_name,
       clinicCode: user.clinic_code,
+      nextAppointment: user.next_appointment,
     });
+  });
+
+  // Activity Stats - tracks user activity for last 30 days
+  app.get("/api/activity-stats", (_req: Request, res: Response) => {
+    const userId = "user-1"; // TODO: get from auth
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
+
+    // Count unique days with completions in last 30 days
+    const activeDaysResult = db.prepare(`
+      SELECT COUNT(DISTINCT DATE(completed_at)) as active_days
+      FROM completions
+      WHERE patient_id = ? AND DATE(completed_at) >= ?
+    `).get(userId, thirtyDaysAgoStr) as { active_days: number };
+
+    // Count total completed exercises (all time)
+    const completedClassesResult = db.prepare(`
+      SELECT COUNT(*) as total
+      FROM completions
+      WHERE patient_id = ?
+    `).get(userId) as { total: number };
+
+    // Get next appointment date
+    const user = db.prepare("SELECT next_appointment FROM users WHERE id = ?").get(userId) as { next_appointment: string | null };
+
+    let daysUntilAppointment: number | null = null;
+    if (user?.next_appointment) {
+      const appointmentDate = new Date(user.next_appointment);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      appointmentDate.setHours(0, 0, 0, 0);
+      const diffTime = appointmentDate.getTime() - today.getTime();
+      daysUntilAppointment = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+      if (daysUntilAppointment < 0) daysUntilAppointment = null; // Past appointment
+    }
+
+    res.json({
+      activeDays: activeDaysResult.active_days,
+      completedClasses: completedClassesResult.total,
+      daysUntilAppointment,
+      nextAppointment: user?.next_appointment || null,
+    });
+  });
+
+  // Admin: Set patient's next appointment
+  app.put("/api/admin/users/:id/appointment", adminAuth, (req: Request, res: Response) => {
+    const { nextAppointment } = req.body;
+    const userId = req.params.id;
+
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    db.prepare(`
+      UPDATE users SET next_appointment = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(nextAppointment || null, userId);
+
+    res.json({ success: true, nextAppointment: nextAppointment || null });
+  });
+
+  // Admin: List all patients
+  app.get("/api/admin/patients", adminAuth, (_req: Request, res: Response) => {
+    const patients = db.prepare("SELECT * FROM users WHERE role = 'PATIENT'").all() as any[];
+    res.json(patients.map(p => ({
+      id: p.id,
+      email: p.email,
+      name: p.name,
+      clinicName: p.clinic_name,
+      nextAppointment: p.next_appointment,
+    })));
   });
 
   // Categories
