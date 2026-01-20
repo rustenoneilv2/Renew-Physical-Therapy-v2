@@ -1,7 +1,6 @@
 import React, { useState, useCallback, useMemo } from "react";
 import { View, ScrollView, FlatList, RefreshControl, StyleSheet, Dimensions, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useHeaderHeight } from "@react-navigation/elements";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
@@ -21,7 +20,6 @@ const CARD_WIDTH = (SCREEN_WIDTH - Spacing.screenPadding * 2 - Spacing.md) / 2;
 
 export default function LibraryScreen() {
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
   const tabBarHeight = useBottomTabBarHeight();
   const { theme } = useTheme();
   const navigation = useNavigation<NavigationProp>();
@@ -117,7 +115,7 @@ export default function LibraryScreen() {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: headerHeight, paddingBottom: tabBarHeight + Spacing["3xl"] }
+          { paddingTop: insets.top + Spacing.lg, paddingBottom: tabBarHeight + Spacing["3xl"] }
         ]}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
         showsVerticalScrollIndicator={false}
