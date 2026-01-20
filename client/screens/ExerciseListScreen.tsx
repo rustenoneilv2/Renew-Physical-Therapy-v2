@@ -1,14 +1,16 @@
 import React, { useMemo } from "react";
-import { FlatList, StyleSheet } from "react-native";
+import { FlatList, StyleSheet, View, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useQuery } from "@tanstack/react-query";
 import { ExerciseCard } from "@/components/ExerciseCard";
 import { EmptyState } from "@/components/EmptyState";
+import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
-import { Spacing } from "@/constants/theme";
-import { exercises, type Exercise } from "@/data/mockData";
+import { Spacing, BrandColors } from "@/constants/theme";
+import type { Exercise } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -23,9 +25,14 @@ export default function ExerciseListScreen() {
 
   const { categoryId } = route.params;
 
+  // Fetch exercises from API filtered by category
+  const { data: exercises = [], isLoading } = useQuery<Exercise[]>({
+    queryKey: ["/api/exercises", { category: categoryId }],
+  });
+
   const filteredExercises = useMemo(() => {
     return exercises.filter((ex) => ex.categoryId === categoryId);
-  }, [categoryId]);
+  }, [categoryId, exercises]);
 
   const renderItem = ({ item }: { item: Exercise }) => (
     <ExerciseCard
@@ -43,6 +50,18 @@ export default function ExerciseListScreen() {
       message="Exercises for this category will appear here."
     />
   );
+
+  // Show loading state
+  if (isLoading) {
+    return (
+      <View style={[styles.container, styles.loadingContainer, { backgroundColor: theme.backgroundRoot }]}>
+        <ActivityIndicator size="large" color={BrandColors.teal} />
+        <ThemedText type="body" style={{ marginTop: Spacing.md, color: theme.textSecondary }}>
+          Loading exercises...
+        </ThemedText>
+      </View>
+    );
+  }
 
   return (
     <FlatList
@@ -67,6 +86,10 @@ export default function ExerciseListScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    justifyContent: "center",
+    alignItems: "center",
   },
   content: {
     paddingHorizontal: Spacing.lg,

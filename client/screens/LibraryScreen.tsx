@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from "react";
-import { View, ScrollView, FlatList, RefreshControl, StyleSheet, Dimensions, Pressable } from "react-native";
+import { View, ScrollView, FlatList, RefreshControl, StyleSheet, Dimensions, Pressable, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
@@ -7,10 +7,11 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { useQuery } from "@tanstack/react-query";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BrandColors, BorderRadius } from "@/constants/theme";
-import { categories, exercises, type Category, type Exercise } from "@/data/mockData";
+import type { Category, Exercise } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -27,6 +28,16 @@ export default function LibraryScreen() {
   const [selectedBodyPart, setSelectedBodyPart] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Fetch categories from API
+  const { data: categories = [], refetch: refetchCategories } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
+
+  // Fetch exercises from API
+  const { data: exercises = [], isLoading, refetch: refetchExercises } = useQuery<Exercise[]>({
+    queryKey: ["/api/exercises"],
+  });
+
   const handleCreatePlaylist = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     navigation.navigate("CreatePlaylist", {});
@@ -34,26 +45,33 @@ export default function LibraryScreen() {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await Promise.all([refetchCategories(), refetchExercises()]);
     setRefreshing(false);
-  }, []);
+  }, [refetchCategories, refetchExercises]);
 
   const bodyPartFilters = useMemo(() => {
-    return [{ id: null, name: "All" }, ...categories];
-  }, []);
+    return [{ id: null, name: "All" }, ...categories.map(c => ({ id: c.id, name: c.name }))];
+  }, [categories]);
 
   const filteredExercises = useMemo(() => {
     if (!selectedBodyPart) return exercises;
     return exercises.filter((ex) => ex.categoryId === selectedBodyPart);
-  }, [selectedBodyPart]);
+  }, [selectedBodyPart, exercises]);
 
+  // Featured exercises are those marked as featured in the database, sorted by carousel order
   const featuredExercises = useMemo(() => {
+    const featured = exercises.filter((ex) => ex.isFeatured);
+    if (featured.length > 0) {
+      return featured.sort((a, b) => (a.carouselOrder || 999) - (b.carouselOrder || 999));
+    }
+    // Fallback: if no featured exercises, show first 3
     return exercises.slice(0, 3);
-  }, []);
+  }, [exercises]);
 
+  // Recently added exercises (newest first based on array order from API)
   const recentExercises = useMemo(() => {
     return exercises.slice(0, 6);
-  }, []);
+  }, [exercises]);
 
   const handleExercisePress = (exerciseId: string) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -108,6 +126,18 @@ export default function LibraryScreen() {
       </Pressable>
     );
   };
+
+  // Show loading state while fetching data
+  if (isLoading) {
+    return (
+      <View style={[styles.container, styles.loadingContainer, { backgroundColor: theme.backgroundRoot }]}>
+        <ActivityIndicator size="large" color={BrandColors.teal} />
+        <ThemedText type="body" style={{ marginTop: Spacing.md, color: theme.textSecondary }}>
+          Loading exercises...
+        </ThemedText>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
@@ -256,6 +286,10 @@ export default function LibraryScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  loadingContainer: {
+    justifyContent: "center",
+    alignItems: "center",
   },
   scrollView: {
     flex: 1,

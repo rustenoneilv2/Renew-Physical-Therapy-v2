@@ -30,6 +30,9 @@ export interface Exercise {
   modifications: string[];
   contraindications: string[];
   tags: string[];
+  isFeatured?: boolean;
+  carouselOrder?: number | null;
+  videoId?: string | null;
 }
 
 export const exercises: Exercise[] = [

@@ -1,5 +1,5 @@
 import React, { useMemo, useState, useRef } from "react";
-import { View, ScrollView, StyleSheet, Pressable, Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform } from "react-native";
+import { View, ScrollView, StyleSheet, Pressable, Dimensions, Modal, TextInput, KeyboardAvoidingView, Platform, ActivityIndicator } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
 import { useNavigation, useRoute, RouteProp } from "@react-navigation/native";
@@ -8,11 +8,12 @@ import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Video, ResizeMode, AVPlaybackStatus } from "expo-av";
 import * as Haptics from "expo-haptics";
+import { useQuery } from "@tanstack/react-query";
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors, PlaceholderGradients } from "@/constants/theme";
-import { exercises, categories } from "@/data/mockData";
+import type { Exercise, Category } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -39,18 +40,25 @@ export default function ExerciseDetailScreen() {
 
   const { exerciseId } = route.params;
 
-  const exercise = useMemo(() => {
-    return exercises.find((ex) => ex.id === exerciseId);
-  }, [exerciseId]);
+  // Fetch exercise details from API
+  const { data: exercise, isLoading: isLoadingExercise } = useQuery<Exercise>({
+    queryKey: ["/api/exercises", exerciseId],
+  });
+
+  // Fetch categories for display
+  const { data: categories = [] } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
 
   const category = useMemo(() => {
     if (!exercise) return null;
     return categories.find((c) => c.id === exercise.categoryId);
-  }, [exercise]);
+  }, [exercise, categories]);
 
   const gradientColors = useMemo(() => {
-    const index = exercises.findIndex((ex) => ex.id === exerciseId);
-    return PlaceholderGradients[index % PlaceholderGradients.length] as [string, string];
+    // Use a hash of the exerciseId for consistent gradient selection
+    const hash = exerciseId.split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    return PlaceholderGradients[hash % PlaceholderGradients.length] as [string, string];
   }, [exerciseId]);
 
   const getDifficultyColor = (difficulty: string) => {
@@ -103,6 +111,18 @@ export default function ExerciseDetailScreen() {
       items: [newItem],
     });
   };
+
+  // Show loading state while fetching data
+  if (isLoadingExercise) {
+    return (
+      <View style={[styles.container, styles.centered, { backgroundColor: theme.backgroundRoot }]}>
+        <ActivityIndicator size="large" color={BrandColors.teal} />
+        <ThemedText type="body" style={{ marginTop: Spacing.md, color: theme.textSecondary }}>
+          Loading exercise...
+        </ThemedText>
+      </View>
+    );
+  }
 
   if (!exercise) {
     return (

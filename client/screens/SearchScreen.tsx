@@ -5,13 +5,14 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
+import { useQuery } from "@tanstack/react-query";
 import { Chip } from "@/components/Chip";
 import { ThumbnailCard } from "@/components/ThumbnailCard";
 import { EmptyState } from "@/components/EmptyState";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
-import { exercises, categories, type Exercise } from "@/data/mockData";
+import type { Exercise, Category } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
 const textLogoImage = require("../assets/images/text-logo.png");
@@ -28,6 +29,15 @@ export default function SearchScreen() {
 
   const [query, setQuery] = useState("");
   const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
+
+  // Fetch exercises and categories from API
+  const { data: exercises = [] } = useQuery<Exercise[]>({
+    queryKey: ["/api/exercises"],
+  });
+
+  const { data: categories = [] } = useQuery<Category[]>({
+    queryKey: ["/api/categories"],
+  });
 
   const filters = ["All", "Beginner", "Intermediate", "Advanced"];
 
@@ -49,7 +59,7 @@ export default function SearchScreen() {
     }
 
     return results;
-  }, [query, selectedFilter]);
+  }, [query, selectedFilter, exercises, categories]);
 
   const popularTags = ["back pain", "mobility", "recovery", "posture", "strength", "flexibility"];
 
