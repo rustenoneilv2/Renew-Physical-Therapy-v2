@@ -5,6 +5,7 @@ import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { LinearGradient } from "expo-linear-gradient";
+import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useQuery } from "@tanstack/react-query";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
@@ -15,6 +16,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { CopayRequest } from "@/data/mockData";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
+
+interface AppointmentHistory {
+  nextAppointment: string | null;
+  completedAppointments: number;
+}
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -30,7 +36,23 @@ export default function ProfileScreen() {
     queryKey: ["/api/copays"],
   });
 
+  // Fetch appointment history
+  const { data: appointmentHistory } = useQuery<AppointmentHistory>({
+    queryKey: ["/api/appointment-history"],
+  });
+
   const pendingCopays = copays.filter((c) => c.status === "pending").length;
+
+  const formatDate = (dateString: string | null) => {
+    if (!dateString) return null;
+    const date = new Date(dateString);
+    return date.toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
 
   const handleLogout = () => {
     Alert.alert(
@@ -89,6 +111,57 @@ export default function ProfileScreen() {
               style={{ color: BrandColors.teal }}
             >
               {user?.clinicName || "Renew Physical Therapy"}
+            </ThemedText>
+          </View>
+        </View>
+      </View>
+
+      {/* Appointment History Section */}
+      <View style={styles.section}>
+        <ThemedText
+          type="caption"
+          style={[styles.sectionTitle, { color: theme.textTertiary }]}
+        >
+          APPOINTMENT HISTORY
+        </ThemedText>
+        <View style={[styles.appointmentCard, { backgroundColor: theme.cardBackground }]}>
+          <View style={styles.appointmentRow}>
+            <View style={styles.appointmentItem}>
+              <View style={[styles.appointmentIcon, { backgroundColor: `${BrandColors.teal}15` }]}>
+                <Feather name="calendar" size={20} color={BrandColors.teal} />
+              </View>
+              <View style={styles.appointmentInfo}>
+                <ThemedText type="small" style={{ color: theme.textSecondary }}>
+                  Next Appointment
+                </ThemedText>
+                <ThemedText type="body" style={{ marginTop: Spacing.xs }}>
+                  {appointmentHistory?.nextAppointment 
+                    ? formatDate(appointmentHistory.nextAppointment)
+                    : "Not scheduled"}
+                </ThemedText>
+              </View>
+            </View>
+          </View>
+          <View style={[styles.appointmentDivider, { backgroundColor: theme.backgroundSecondary }]} />
+          <View style={styles.appointmentRow}>
+            <View style={styles.appointmentItem}>
+              <View style={[styles.appointmentIcon, { backgroundColor: `${BrandColors.orange}15` }]}>
+                <Feather name="check-circle" size={20} color={BrandColors.orange} />
+              </View>
+              <View style={styles.appointmentInfo}>
+                <ThemedText type="small" style={{ color: theme.textSecondary }}>
+                  Completed Appointments
+                </ThemedText>
+                <ThemedText type="body" style={{ marginTop: Spacing.xs }}>
+                  {appointmentHistory?.completedAppointments ?? 0} visits
+                </ThemedText>
+              </View>
+            </View>
+          </View>
+          <View style={[styles.emrNote, { backgroundColor: theme.backgroundSecondary }]}>
+            <Feather name="link" size={14} color={theme.textTertiary} />
+            <ThemedText type="caption" style={{ color: theme.textTertiary, marginLeft: Spacing.sm, flex: 1 }}>
+              Synced with your clinic's EMR system
             </ThemedText>
           </View>
         </View>
@@ -177,5 +250,40 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.md,
     marginLeft: Spacing.xs,
     letterSpacing: 1,
+  },
+  appointmentCard: {
+    borderRadius: BorderRadius.card,
+    padding: Spacing.lg,
+  },
+  appointmentRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  appointmentItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    flex: 1,
+  },
+  appointmentIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: Spacing.md,
+  },
+  appointmentInfo: {
+    flex: 1,
+  },
+  appointmentDivider: {
+    height: 1,
+    marginVertical: Spacing.lg,
+  },
+  emrNote: {
+    flexDirection: "row",
+    alignItems: "center",
+    padding: Spacing.md,
+    borderRadius: BorderRadius.sm,
+    marginTop: Spacing.lg,
   },
 });

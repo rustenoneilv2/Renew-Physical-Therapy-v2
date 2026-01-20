@@ -281,6 +281,18 @@ export default function HomeScreen() {
             </View>
 
             <View style={[styles.activityCard, { backgroundColor: theme.backgroundSecondary }]}>
+              <View style={[styles.activityIconCircle, { backgroundColor: `${BrandColors.teal}20` }]}>
+                <Feather name="check-circle" size={20} color={BrandColors.teal} />
+              </View>
+              <ThemedText type="h2" style={styles.activityValue}>
+                {activityStats?.completedClasses ?? 0}
+              </ThemedText>
+              <ThemedText type="small" style={{ color: theme.textSecondary, textAlign: "center" }}>
+                Completed Classes
+              </ThemedText>
+            </View>
+
+            <View style={[styles.activityCard, { backgroundColor: theme.backgroundSecondary }]}>
               <View style={[styles.activityIconCircle, { backgroundColor: `${BrandColors.orange}20` }]}>
                 <Feather name="clock" size={20} color={BrandColors.orange} />
               </View>
@@ -289,18 +301,6 @@ export default function HomeScreen() {
               </ThemedText>
               <ThemedText type="small" style={{ color: theme.textSecondary, textAlign: "center" }}>
                 Days to Appt
-              </ThemedText>
-            </View>
-
-            <View style={[styles.activityCard, { backgroundColor: theme.backgroundSecondary }]}>
-              <View style={[styles.activityIconCircle, { backgroundColor: `${BrandColors.teal}20` }]}>
-                <Feather name="check-circle" size={20} color={BrandColors.teal} />
-              </View>
-              <ThemedText type="h2" style={styles.activityValue}>
-                {activityStats?.completedClasses ?? 0}
-              </ThemedText>
-              <ThemedText type="small" style={{ color: theme.textSecondary }}>
-                Completed
               </ThemedText>
             </View>
           </View>

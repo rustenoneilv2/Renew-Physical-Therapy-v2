@@ -68,6 +68,7 @@ export function initializeDatabase() {
       clinic_name TEXT,
       clinic_code TEXT,
       next_appointment TEXT,
+      completed_appointments INTEGER DEFAULT 0,
       created_at TEXT DEFAULT CURRENT_TIMESTAMP,
       updated_at TEXT DEFAULT CURRENT_TIMESTAMP
     );
@@ -229,6 +230,13 @@ export function initializeDatabase() {
   // Migration: Add next_appointment column to users if it doesn't exist
   try {
     db.exec(`ALTER TABLE users ADD COLUMN next_appointment TEXT`);
+  } catch (e) {
+    // Column already exists, ignore
+  }
+
+  // Migration: Add completed_appointments column to users if it doesn't exist
+  try {
+    db.exec(`ALTER TABLE users ADD COLUMN completed_appointments INTEGER DEFAULT 0`);
   } catch (e) {
     // Column already exists, ignore
   }

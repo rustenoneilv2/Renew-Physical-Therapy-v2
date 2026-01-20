@@ -639,13 +639,61 @@
     function renderPatients() {
       const list = document.getElementById('patientList');
       list.innerHTML = patients.map(p => `
-        <div class="item-row">
-          <div class="item-info">
+        <div class="item-row" style="flex-wrap: wrap; gap: 12px;">
+          <div class="item-info" style="flex: 1; min-width: 200px;">
             <div class="item-title">${p.name}</div>
             <div class="item-meta">${p.email}</div>
           </div>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <label style="font-size: 13px; color: rgba(255,255,255,0.6);">Next Appt:</label>
+              <input type="date" class="form-input" style="width: auto; padding: 6px 10px;" 
+                     id="appt-${p.id}" value="${p.nextAppointment || ''}"
+                     onchange="updatePatientAppointment('${p.id}')">
+            </div>
+            <div style="font-size: 13px; color: rgba(255,255,255,0.6);">
+              Completed: <span style="color: #3CAE85; font-weight: 600;">${p.completedAppointments || 0}</span> visits
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="incrementCompletedAppt('${p.id}')">+ Visit</button>
+          </div>
         </div>
       `).join('');
+    }
+
+    async function updatePatientAppointment(patientId) {
+      const input = document.getElementById('appt-' + patientId);
+      const nextAppointment = input.value || null;
+      
+      try {
+        await fetch('/api/admin/users/' + patientId + '/appointment', {
+          method: 'PUT',
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-admin-secret': document.getElementById('adminSecret').value
+          },
+          body: JSON.stringify({ nextAppointment })
+        });
+        showToast('Appointment updated');
+        fetchPatients();
+      } catch (err) {
+        showToast('Failed to update appointment', true);
+      }
+    }
+
+    async function incrementCompletedAppt(patientId) {
+      try {
+        await fetch('/api/admin/users/' + patientId + '/completed-appointment', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'x-admin-secret': document.getElementById('adminSecret').value
+          }
+        });
+        showToast('Visit recorded');
+        fetchPatients();
+      } catch (err) {
+        showToast('Failed to record visit', true);
+      }
     }
 
     function renderPrograms() {

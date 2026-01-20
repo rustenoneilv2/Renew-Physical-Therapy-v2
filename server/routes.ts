@@ -156,6 +156,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Appointment History - for patient profile page
+  app.get("/api/appointment-history", (_req: Request, res: Response) => {
+    const userId = "user-1"; // TODO: get from auth
+
+    const user = db.prepare("SELECT next_appointment, completed_appointments FROM users WHERE id = ?").get(userId) as { 
+      next_appointment: string | null;
+      completed_appointments: number | null;
+    };
+
+    res.json({
+      nextAppointment: user?.next_appointment || null,
+      completedAppointments: user?.completed_appointments || 0,
+    });
+  });
+
   // Admin: Set patient's next appointment
   app.put("/api/admin/users/:id/appointment", adminAuth, (req: Request, res: Response) => {
     const { nextAppointment } = req.body;
@@ -174,6 +189,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ success: true, nextAppointment: nextAppointment || null });
   });
 
+  // Admin: Increment completed appointments
+  app.post("/api/admin/users/:id/completed-appointment", adminAuth, (req: Request, res: Response) => {
+    const userId = req.params.id;
+
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get(userId);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    db.prepare(`
+      UPDATE users SET completed_appointments = COALESCE(completed_appointments, 0) + 1, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(userId);
+
+    const updated = db.prepare("SELECT completed_appointments FROM users WHERE id = ?").get(userId) as { completed_appointments: number };
+    res.json({ success: true, completedAppointments: updated.completed_appointments });
+  });
+
   // Admin: List all patients
   app.get("/api/admin/patients", adminAuth, (_req: Request, res: Response) => {
     const patients = db.prepare("SELECT * FROM users WHERE role = 'PATIENT'").all() as any[];
@@ -183,6 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       name: p.name,
       clinicName: p.clinic_name,
       nextAppointment: p.next_appointment,
+      completedAppointments: p.completed_appointments || 0,
     })));
   });
 
