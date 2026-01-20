@@ -117,7 +117,7 @@ export default function LibraryScreen() {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: headerHeight + Spacing.md, paddingBottom: tabBarHeight + Spacing["3xl"] }
+          { paddingTop: headerHeight + Spacing.xs, paddingBottom: tabBarHeight + Spacing["3xl"] }
         ]}
         scrollIndicatorInsets={{ bottom: insets.bottom }}
         showsVerticalScrollIndicator={false}
@@ -326,14 +326,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.lg,
     paddingVertical: Spacing.sm,
     borderRadius: 20,
-    backgroundColor: "rgba(255,255,255,0.08)",
+    backgroundColor: "#FFFFFF",
     marginRight: Spacing.sm,
+    borderWidth: 1,
+    borderColor: "rgba(0,0,0,0.08)",
   },
   chipSelected: {
     backgroundColor: BrandColors.teal,
+    borderColor: BrandColors.teal,
   },
   chipText: {
-    color: "rgba(255,255,255,0.7)",
+    color: "#1A1A2E",
     fontSize: 14,
   },
   chipTextSelected: {

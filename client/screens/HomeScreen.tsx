@@ -337,7 +337,7 @@ const styles = StyleSheet.create({
     right: -40,
     width: 200,
     height: 200,
-    opacity: 0.06,
+    opacity: 0.15,
     zIndex: 0,
   },
   scrollView: {

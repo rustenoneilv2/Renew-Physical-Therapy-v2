@@ -52,7 +52,7 @@ export default function ProfileScreen() {
       contentContainerStyle={[
         styles.content,
         {
-          paddingTop: headerHeight + Spacing.lg,
+          paddingTop: headerHeight + Spacing.xs,
           paddingBottom: tabBarHeight + Spacing["3xl"],
         },
       ]}
