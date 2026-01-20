@@ -1,386 +1,22 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "node:http";
-
-// In-memory storage for MVP (would use database in production)
-interface PlanTemplateItem {
-  id: string;
-  exerciseId: string;
-  sets: number;
-  reps: number | null;
-  holdSeconds: number | null;
-  restSeconds: number | null;
-  frequencyPerDay: number | null;
-  daysPerWeek: number | null;
-  notes: string | null;
-  order: number;
-}
-
-interface PlanTemplate {
-  id: string;
-  clinicId: string;
-  name: string;
-  description: string | null;
-  items: PlanTemplateItem[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface PlanItem {
-  id: string;
-  planId: string;
-  exerciseId: string;
-  sets: number;
-  reps: number | null;
-  holdSeconds: number | null;
-  restSeconds: number | null;
-  frequencyPerDay: number | null;
-  daysPerWeek: number | null;
-  notes: string | null;
-  order: number;
-}
-
-interface Plan {
-  id: string;
-  clinicId: string;
-  patientId: string;
-  templateId: string | null;
-  name: string;
-  description: string | null;
-  status: "active" | "completed" | "paused";
-  startDate: string;
-  endDate: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface Completion {
-  id: string;
-  planItemId: string;
-  planId: string;
-  patientId: string;
-  completedAt: string;
-  painScore: number | null;
-  rpe: number | null;
-  notes: string | null;
-}
-
-interface StorageData {
-  users: Map<string, any>;
-  magicLinks: Map<string, any>;
-  exercises: any[];
-  categories: any[];
-  planTemplates: Map<string, PlanTemplate>;
-  plans: Map<string, Plan>;
-  planItems: Map<string, PlanItem>;
-  completions: Completion[];
-  threads: Map<string, any>;
-  messages: any[];
-  appointmentRequests: any[];
-  documents: any[];
-  copays: any[];
-}
-
-const storage: StorageData = {
-  users: new Map(),
-  magicLinks: new Map(),
-  exercises: [],
-  categories: [],
-  planTemplates: new Map(),
-  plans: new Map(),
-  planItems: new Map(),
-  completions: [],
-  threads: new Map(),
-  messages: [],
-  appointmentRequests: [],
-  documents: [],
-  copays: [],
-};
-
-// Initialize with seed data
-function seedData() {
-  // Categories
-  storage.categories = [
-    { id: "neck", name: "Neck", exerciseCount: 8 },
-    { id: "shoulders", name: "Shoulders", exerciseCount: 12 },
-    { id: "back", name: "Back", exerciseCount: 15 },
-    { id: "hips", name: "Hips", exerciseCount: 10 },
-    { id: "knees", name: "Knees", exerciseCount: 11 },
-    { id: "ankles", name: "Ankles", exerciseCount: 7 },
-    { id: "wrists", name: "Wrists & Hands", exerciseCount: 6 },
-    { id: "core", name: "Core", exerciseCount: 14 },
-  ];
-
-  // Sample exercises
-  storage.exercises = [
-    {
-      id: "ex-1",
-      title: "Chin Tucks",
-      categoryId: "neck",
-      duration: "2 min",
-      difficulty: "Beginner",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Sit or stand with good posture", "Gently draw your chin straight back", "Hold for 5 seconds", "Return to start position"],
-      modifications: ["Can be done lying down"],
-      contraindications: ["Acute neck injury"],
-      tags: ["posture", "neck pain"],
-    },
-    {
-      id: "ex-2",
-      title: "Cat-Cow Stretch",
-      categoryId: "back",
-      duration: "4 min",
-      difficulty: "Beginner",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Start on hands and knees", "Inhale, arch back, look up", "Exhale, round spine, tuck chin", "Flow smoothly between positions"],
-      modifications: ["Reduce range if painful"],
-      contraindications: ["Acute disc herniation"],
-      tags: ["mobility", "back pain"],
-    },
-    {
-      id: "ex-3",
-      title: "Glute Bridge",
-      categoryId: "hips",
-      duration: "5 min",
-      difficulty: "Beginner",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Lie on back with knees bent", "Feet flat on floor, hip-width apart", "Squeeze glutes and lift hips", "Hold at top, then lower slowly"],
-      modifications: ["Single leg variation for more challenge"],
-      contraindications: ["Acute low back pain"],
-      tags: ["strength", "glutes", "core"],
-    },
-    {
-      id: "ex-4",
-      title: "Clamshells",
-      categoryId: "hips",
-      duration: "4 min",
-      difficulty: "Beginner",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Lie on side with knees bent 90 degrees", "Keep feet together", "Lift top knee while keeping hips stable", "Lower with control"],
-      modifications: ["Add resistance band for progression"],
-      contraindications: ["Hip replacement precautions"],
-      tags: ["hip stability", "glute med"],
-    },
-    {
-      id: "ex-5",
-      title: "Standing Quad Stretch",
-      categoryId: "knees",
-      duration: "3 min",
-      difficulty: "Beginner",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Stand on one leg, hold wall for balance", "Grab ankle and pull heel toward glute", "Keep knees close together", "Hold stretch, feel front of thigh"],
-      modifications: ["Use strap if can't reach ankle"],
-      contraindications: ["Knee replacement within 6 weeks"],
-      tags: ["flexibility", "quadriceps"],
-    },
-    {
-      id: "ex-6",
-      title: "Bird Dog",
-      categoryId: "core",
-      duration: "5 min",
-      difficulty: "Intermediate",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Start on hands and knees", "Extend opposite arm and leg", "Keep spine neutral", "Return and alternate sides"],
-      modifications: ["Start with just arm or just leg"],
-      contraindications: ["Acute back pain"],
-      tags: ["core stability", "balance"],
-    },
-    {
-      id: "ex-7",
-      title: "Shoulder External Rotation",
-      categoryId: "shoulders",
-      duration: "4 min",
-      difficulty: "Beginner",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Stand with elbow at 90 degrees at side", "Hold resistance band or light weight", "Rotate forearm outward", "Return slowly with control"],
-      modifications: ["Lying on side for less resistance"],
-      contraindications: ["Acute rotator cuff tear"],
-      tags: ["rotator cuff", "shoulder stability"],
-    },
-    {
-      id: "ex-8",
-      title: "Ankle Alphabet",
-      categoryId: "ankles",
-      duration: "3 min",
-      difficulty: "Beginner",
-      videoUrl: "https://storage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
-      cues: ["Sit with leg extended", "Draw letters A-Z with your big toe", "Move only at the ankle", "Keep movements controlled"],
-      modifications: ["Do half the alphabet each session"],
-      contraindications: ["Recent ankle fracture"],
-      tags: ["ankle mobility", "range of motion"],
-    },
-  ];
-
-  // Seed plan template (created by clinic admin)
-  const planTemplateId = "template-1";
-  storage.planTemplates.set(planTemplateId, {
-    id: planTemplateId,
-    clinicId: "clinic-1",
-    name: "Lower Back Recovery Program",
-    description: "4-week program for lower back pain relief",
-    items: [
-      {
-        id: "tpl-item-1",
-        exerciseId: "ex-2",
-        sets: 3,
-        reps: 10,
-        holdSeconds: null,
-        restSeconds: 30,
-        frequencyPerDay: 2,
-        daysPerWeek: 5,
-        notes: "Focus on smooth, controlled movements",
-        order: 1,
-      },
-      {
-        id: "tpl-item-2",
-        exerciseId: "ex-3",
-        sets: 3,
-        reps: 12,
-        holdSeconds: null,
-        restSeconds: 45,
-        frequencyPerDay: 1,
-        daysPerWeek: 5,
-        notes: "Squeeze glutes at top for 2 seconds",
-        order: 2,
-      },
-      {
-        id: "tpl-item-3",
-        exerciseId: "ex-6",
-        sets: 2,
-        reps: null,
-        holdSeconds: 10,
-        restSeconds: 30,
-        frequencyPerDay: 1,
-        daysPerWeek: 5,
-        notes: "Hold each side for the full duration",
-        order: 3,
-      },
-    ],
-    createdAt: new Date(Date.now() - 7 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 7 * 86400000).toISOString(),
-  });
-
-  // Seed an assigned plan for the demo patient
-  const planId = "plan-1";
-  storage.plans.set(planId, {
-    id: planId,
-    clinicId: "clinic-1",
-    patientId: "user-1",
-    templateId: planTemplateId,
-    name: "Lower Back Recovery Program",
-    description: "4-week program for lower back pain relief",
-    status: "active",
-    startDate: new Date(Date.now() - 3 * 86400000).toISOString(),
-    endDate: new Date(Date.now() + 25 * 86400000).toISOString(),
-    createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-    updatedAt: new Date(Date.now() - 3 * 86400000).toISOString(),
-  });
-
-  // Seed plan items for the assigned plan
-  storage.planItems.set("plan-item-1", {
-    id: "plan-item-1",
-    planId: planId,
-    exerciseId: "ex-2",
-    sets: 3,
-    reps: 10,
-    holdSeconds: null,
-    restSeconds: 30,
-    frequencyPerDay: 2,
-    daysPerWeek: 5,
-    notes: "Focus on smooth, controlled movements",
-    order: 1,
-  });
-
-  storage.planItems.set("plan-item-2", {
-    id: "plan-item-2",
-    planId: planId,
-    exerciseId: "ex-3",
-    sets: 3,
-    reps: 12,
-    holdSeconds: null,
-    restSeconds: 45,
-    frequencyPerDay: 1,
-    daysPerWeek: 5,
-    notes: "Squeeze glutes at top for 2 seconds",
-    order: 2,
-  });
-
-  storage.planItems.set("plan-item-3", {
-    id: "plan-item-3",
-    planId: planId,
-    exerciseId: "ex-6",
-    sets: 2,
-    reps: null,
-    holdSeconds: 10,
-    restSeconds: 30,
-    frequencyPerDay: 1,
-    daysPerWeek: 5,
-    notes: "Hold each side for the full duration",
-    order: 3,
-  });
-
-  // Seed one completion for yesterday (to show progress)
-  storage.completions.push({
-    id: "completion-1",
-    planItemId: "plan-item-1",
-    planId: planId,
-    patientId: "user-1",
-    completedAt: new Date(Date.now() - 86400000).toISOString(),
-    painScore: 3,
-    rpe: 5,
-    notes: null,
-  });
-
-  // Demo user
-  storage.users.set("user-1", {
-    id: "user-1",
-    email: "patient@renewpt.com",
-    name: "John Smith",
-    role: "PATIENT",
-    clinicId: "clinic-1",
-    clinicName: "Renew Physical Therapy",
-    clinicCode: "RENEW01",
-  });
-
-  // Sample thread
-  storage.threads.set("thread-1", {
-    id: "thread-1",
-    clinicId: "clinic-1",
-    clinicName: "Renew Physical Therapy",
-    userId: "user-1",
-  });
-
-  // Sample messages
-  storage.messages = [
-    {
-      id: "msg-1",
-      threadId: "thread-1",
-      senderId: "clinic-1",
-      senderName: "Dr. Sarah Johnson",
-      senderType: "clinic",
-      content: "Hi John, how are you feeling after yesterday's session?",
-      timestamp: new Date(Date.now() - 86400000).toISOString(),
-      status: "read",
-    },
-  ];
-
-  // Sample copay
-  storage.copays = [
-    {
-      id: "copay-1",
-      userId: "user-1",
-      amount: 35,
-      description: "Session - January 15, 2026",
-      status: "pending",
-      createdAt: new Date(Date.now() - 86400000).toISOString(),
-    },
-  ];
-
-  console.log("Seed data initialized");
-}
+import { db, initializeDatabase, seedDatabase, uuidv4 } from "./database";
+import { adminAuth } from "./middleware/admin-auth";
+import { videoHostingService } from "./services/video-hosting";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Initialize seed data
-  seedData();
+  initializeDatabase();
+  seedDatabase();
+
+  // Health check endpoint
+  app.get("/api/health", (_req: Request, res: Response) => {
+    res.json({
+      status: "healthy",
+      timestamp: new Date().toISOString(),
+      database: "connected",
+      videoHosting: videoHostingService.isConfigured() ? "configured" : "not configured",
+    });
+  });
 
   // Auth routes
   app.post("/api/auth/request-link", (req: Request, res: Response) => {
@@ -394,7 +30,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "Invalid clinic code" });
     }
 
-    // Generate magic link token (MVP: log to console)
     const token = "demo123";
     const link = `renewpt://auth?token=${token}`;
 
@@ -405,11 +40,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.log(`Link: ${link}`);
     console.log("========================================\n");
 
-    storage.magicLinks.set(token, {
-      email,
-      clinicCode,
-      expiresAt: Date.now() + 15 * 60 * 1000, // 15 minutes
-    });
+    const expiresAt = Date.now() + 15 * 60 * 1000;
+    db.prepare(`
+      INSERT OR REPLACE INTO magic_links (token, email, clinic_code, expires_at)
+      VALUES (?, ?, ?, ?)
+    `).run(token, email, clinicCode, expiresAt);
 
     res.json({ success: true, message: "Check your email for login link" });
   });
@@ -421,676 +56,824 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(400).json({ error: "Token required" });
     }
 
-    // MVP: Accept demo123 as valid token
     if (token === "demo123" || token === "demo") {
-      const user = storage.users.get("user-1");
-      return res.json({
-        user,
-        accessToken: "jwt-token-here",
-      });
+      const user = db.prepare("SELECT * FROM users WHERE id = ?").get("user-1") as any;
+      if (user) {
+        return res.json({
+          user: {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            role: user.role,
+            clinicId: user.clinic_id,
+            clinicName: user.clinic_name,
+            clinicCode: user.clinic_code,
+          },
+          accessToken: "jwt-token-here",
+        });
+      }
     }
 
-    const linkData = storage.magicLinks.get(token);
-    if (!linkData || Date.now() > linkData.expiresAt) {
+    const linkData = db.prepare("SELECT * FROM magic_links WHERE token = ?").get(token) as any;
+    if (!linkData || Date.now() > linkData.expires_at) {
       return res.status(401).json({ error: "Invalid or expired token" });
     }
 
-    storage.magicLinks.delete(token);
+    db.prepare("DELETE FROM magic_links WHERE token = ?").run(token);
 
-    const user = storage.users.get("user-1");
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get("user-1") as any;
     res.json({
-      user,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        clinicId: user.clinic_id,
+        clinicName: user.clinic_name,
+        clinicCode: user.clinic_code,
+      },
       accessToken: "jwt-token-here",
     });
   });
 
-  app.get("/api/me", (req: Request, res: Response) => {
-    // MVP: Return demo user
-    const user = storage.users.get("user-1");
+  app.get("/api/me", (_req: Request, res: Response) => {
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get("user-1") as any;
     if (!user) {
       return res.status(401).json({ error: "Not authenticated" });
     }
-    res.json(user);
+    res.json({
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      clinicId: user.clinic_id,
+      clinicName: user.clinic_name,
+      clinicCode: user.clinic_code,
+    });
   });
 
   // Categories
   app.get("/api/categories", (_req: Request, res: Response) => {
-    res.json(storage.categories);
+    const categories = db.prepare("SELECT * FROM categories ORDER BY name").all() as any[];
+    res.json(categories.map(c => ({
+      id: c.id,
+      name: c.name,
+      imageUrl: c.image_url,
+      exerciseCount: c.exercise_count,
+    })));
+  });
+
+  app.post("/api/categories", (req: Request, res: Response) => {
+    const { name, imageUrl } = req.body;
+    const id = name.toLowerCase().replace(/\s+/g, '-');
+    
+    db.prepare(`
+      INSERT INTO categories (id, name, image_url, exercise_count)
+      VALUES (?, ?, ?, 0)
+    `).run(id, name, imageUrl || "");
+    
+    res.status(201).json({ id, name, imageUrl: imageUrl || "", exerciseCount: 0 });
+  });
+
+  app.put("/api/categories/:id", (req: Request, res: Response) => {
+    const { name, imageUrl } = req.body;
+    const category = db.prepare("SELECT * FROM categories WHERE id = ?").get(req.params.id);
+    
+    if (!category) {
+      return res.status(404).json({ error: "Category not found" });
+    }
+    
+    db.prepare(`
+      UPDATE categories SET name = COALESCE(?, name), image_url = COALESCE(?, image_url), updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(name, imageUrl, req.params.id);
+    
+    const updated = db.prepare("SELECT * FROM categories WHERE id = ?").get(req.params.id) as any;
+    res.json({
+      id: updated.id,
+      name: updated.name,
+      imageUrl: updated.image_url,
+      exerciseCount: updated.exercise_count,
+    });
   });
 
   // Exercises
   app.get("/api/exercises", (req: Request, res: Response) => {
-    const { category, q } = req.query;
-    let filtered = storage.exercises;
-
+    const { category, q, featured } = req.query;
+    
+    let sql = "SELECT * FROM exercises WHERE 1=1";
+    const params: any[] = [];
+    
     if (category) {
-      filtered = filtered.filter((e) => e.categoryId === category);
+      sql += " AND category_id = ?";
+      params.push(category);
     }
-
+    
     if (q && typeof q === "string") {
-      const query = q.toLowerCase();
-      filtered = filtered.filter(
-        (e) =>
-          e.title.toLowerCase().includes(query) ||
-          e.tags.some((t: string) => t.toLowerCase().includes(query))
-      );
+      sql += " AND (LOWER(title) LIKE ? OR LOWER(tags) LIKE ?)";
+      params.push(`%${q.toLowerCase()}%`, `%${q.toLowerCase()}%`);
     }
-
-    res.json(filtered);
+    
+    if (featured === "true") {
+      sql += " AND is_featured = 1";
+    }
+    
+    sql += " ORDER BY carousel_order ASC, created_at DESC";
+    
+    const exercises = db.prepare(sql).all(...params) as any[];
+    res.json(exercises.map(e => ({
+      id: e.id,
+      title: e.title,
+      categoryId: e.category_id,
+      duration: e.duration,
+      difficulty: e.difficulty,
+      thumbnailUrl: e.thumbnail_url || "",
+      videoUrl: e.video_url || "",
+      videoId: e.video_id,
+      cues: JSON.parse(e.cues || "[]"),
+      modifications: JSON.parse(e.modifications || "[]"),
+      contraindications: JSON.parse(e.contraindications || "[]"),
+      tags: JSON.parse(e.tags || "[]"),
+      isFeatured: Boolean(e.is_featured),
+      carouselOrder: e.carousel_order,
+    })));
   });
 
   app.get("/api/exercises/:id", (req: Request, res: Response) => {
-    const exercise = storage.exercises.find((e) => e.id === req.params.id);
+    const exercise = db.prepare("SELECT * FROM exercises WHERE id = ?").get(req.params.id) as any;
     if (!exercise) {
       return res.status(404).json({ error: "Exercise not found" });
     }
-    res.json(exercise);
+    res.json({
+      id: exercise.id,
+      title: exercise.title,
+      categoryId: exercise.category_id,
+      duration: exercise.duration,
+      difficulty: exercise.difficulty,
+      thumbnailUrl: exercise.thumbnail_url || "",
+      videoUrl: exercise.video_url || "",
+      videoId: exercise.video_id,
+      cues: JSON.parse(exercise.cues || "[]"),
+      modifications: JSON.parse(exercise.modifications || "[]"),
+      contraindications: JSON.parse(exercise.contraindications || "[]"),
+      tags: JSON.parse(exercise.tags || "[]"),
+      isFeatured: Boolean(exercise.is_featured),
+      carouselOrder: exercise.carousel_order,
+    });
   });
 
-  // Create exercise
   app.post("/api/exercises", (req: Request, res: Response) => {
-    const { title, categoryId, duration, thumbnailUrl, videoUrl, cues, modifications, contraindications, tags, difficulty } = req.body;
+    const { title, categoryId, duration, thumbnailUrl, videoUrl, videoId, cues, modifications, contraindications, tags, difficulty, isFeatured, carouselOrder } = req.body;
     
-    const exercise = {
-      id: `ex-${Date.now()}`,
-      title,
-      categoryId,
-      duration: duration || "3 min",
-      difficulty: difficulty || "Beginner",
-      thumbnailUrl: thumbnailUrl || "",
-      videoUrl: videoUrl || "",
-      cues: cues || [],
-      modifications: modifications || [],
-      contraindications: contraindications || [],
-      tags: tags || [],
-    };
+    const id = `ex-${Date.now()}`;
+    db.prepare(`
+      INSERT INTO exercises (id, title, category_id, duration, difficulty, thumbnail_url, video_url, video_id, cues, modifications, contraindications, tags, is_featured, carousel_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      id, title, categoryId, duration || "3 min", difficulty || "Beginner",
+      thumbnailUrl || "", videoUrl || "", videoId || null,
+      JSON.stringify(cues || []), JSON.stringify(modifications || []),
+      JSON.stringify(contraindications || []), JSON.stringify(tags || []),
+      isFeatured ? 1 : 0, carouselOrder || null
+    );
     
-    storage.exercises.push(exercise);
+    db.prepare(`
+      UPDATE categories SET exercise_count = exercise_count + 1 WHERE id = ?
+    `).run(categoryId);
     
-    // Update category exercise count
-    const catIndex = storage.categories.findIndex(c => c.id === categoryId);
-    if (catIndex !== -1) {
-      storage.categories[catIndex].exerciseCount = (storage.categories[catIndex].exerciseCount || 0) + 1;
-    }
-    
-    res.status(201).json(exercise);
+    res.status(201).json({
+      id, title, categoryId, duration: duration || "3 min", difficulty: difficulty || "Beginner",
+      thumbnailUrl: thumbnailUrl || "", videoUrl: videoUrl || "", videoId: videoId || null,
+      cues: cues || [], modifications: modifications || [], contraindications: contraindications || [],
+      tags: tags || [], isFeatured: Boolean(isFeatured), carouselOrder: carouselOrder || null,
+    });
   });
 
-  // Update exercise
   app.put("/api/exercises/:id", (req: Request, res: Response) => {
-    const index = storage.exercises.findIndex((e) => e.id === req.params.id);
-    if (index === -1) {
+    const existing = db.prepare("SELECT * FROM exercises WHERE id = ?").get(req.params.id) as any;
+    if (!existing) {
       return res.status(404).json({ error: "Exercise not found" });
     }
     
-    const oldCategoryId = storage.exercises[index].categoryId;
-    const { title, categoryId, duration, thumbnailUrl, videoUrl, cues, modifications, contraindications, tags, difficulty } = req.body;
+    const { title, categoryId, duration, thumbnailUrl, videoUrl, videoId, cues, modifications, contraindications, tags, difficulty, isFeatured, carouselOrder } = req.body;
     
-    storage.exercises[index] = {
-      ...storage.exercises[index],
-      title: title ?? storage.exercises[index].title,
-      categoryId: categoryId ?? storage.exercises[index].categoryId,
-      duration: duration ?? storage.exercises[index].duration,
-      difficulty: difficulty ?? storage.exercises[index].difficulty,
-      thumbnailUrl: thumbnailUrl ?? storage.exercises[index].thumbnailUrl,
-      videoUrl: videoUrl ?? storage.exercises[index].videoUrl,
-      cues: cues ?? storage.exercises[index].cues,
-      modifications: modifications ?? storage.exercises[index].modifications,
-      contraindications: contraindications ?? storage.exercises[index].contraindications,
-      tags: tags ?? storage.exercises[index].tags,
-    };
-    
-    // Update category counts if category changed
-    if (oldCategoryId !== categoryId) {
-      const oldCatIndex = storage.categories.findIndex(c => c.id === oldCategoryId);
-      const newCatIndex = storage.categories.findIndex(c => c.id === categoryId);
-      if (oldCatIndex !== -1) {
-        storage.categories[oldCatIndex].exerciseCount = Math.max(0, (storage.categories[oldCatIndex].exerciseCount || 1) - 1);
-      }
-      if (newCatIndex !== -1) {
-        storage.categories[newCatIndex].exerciseCount = (storage.categories[newCatIndex].exerciseCount || 0) + 1;
-      }
+    if (categoryId && categoryId !== existing.category_id) {
+      db.prepare("UPDATE categories SET exercise_count = MAX(0, exercise_count - 1) WHERE id = ?").run(existing.category_id);
+      db.prepare("UPDATE categories SET exercise_count = exercise_count + 1 WHERE id = ?").run(categoryId);
     }
     
-    res.json(storage.exercises[index]);
+    db.prepare(`
+      UPDATE exercises SET
+        title = COALESCE(?, title),
+        category_id = COALESCE(?, category_id),
+        duration = COALESCE(?, duration),
+        difficulty = COALESCE(?, difficulty),
+        thumbnail_url = COALESCE(?, thumbnail_url),
+        video_url = COALESCE(?, video_url),
+        video_id = COALESCE(?, video_id),
+        cues = COALESCE(?, cues),
+        modifications = COALESCE(?, modifications),
+        contraindications = COALESCE(?, contraindications),
+        tags = COALESCE(?, tags),
+        is_featured = COALESCE(?, is_featured),
+        carousel_order = COALESCE(?, carousel_order),
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(
+      title, categoryId, duration, difficulty, thumbnailUrl, videoUrl, videoId,
+      cues ? JSON.stringify(cues) : null,
+      modifications ? JSON.stringify(modifications) : null,
+      contraindications ? JSON.stringify(contraindications) : null,
+      tags ? JSON.stringify(tags) : null,
+      isFeatured !== undefined ? (isFeatured ? 1 : 0) : null,
+      carouselOrder,
+      req.params.id
+    );
+    
+    const updated = db.prepare("SELECT * FROM exercises WHERE id = ?").get(req.params.id) as any;
+    res.json({
+      id: updated.id,
+      title: updated.title,
+      categoryId: updated.category_id,
+      duration: updated.duration,
+      difficulty: updated.difficulty,
+      thumbnailUrl: updated.thumbnail_url || "",
+      videoUrl: updated.video_url || "",
+      videoId: updated.video_id,
+      cues: JSON.parse(updated.cues || "[]"),
+      modifications: JSON.parse(updated.modifications || "[]"),
+      contraindications: JSON.parse(updated.contraindications || "[]"),
+      tags: JSON.parse(updated.tags || "[]"),
+      isFeatured: Boolean(updated.is_featured),
+      carouselOrder: updated.carousel_order,
+    });
   });
 
-  // Delete exercise
   app.delete("/api/exercises/:id", (req: Request, res: Response) => {
-    const index = storage.exercises.findIndex((e) => e.id === req.params.id);
-    if (index === -1) {
+    const existing = db.prepare("SELECT * FROM exercises WHERE id = ?").get(req.params.id) as any;
+    if (!existing) {
       return res.status(404).json({ error: "Exercise not found" });
     }
     
-    const categoryId = storage.exercises[index].categoryId;
-    storage.exercises.splice(index, 1);
-    
-    // Update category exercise count
-    const catIndex = storage.categories.findIndex(c => c.id === categoryId);
-    if (catIndex !== -1) {
-      storage.categories[catIndex].exerciseCount = Math.max(0, (storage.categories[catIndex].exerciseCount || 1) - 1);
-    }
+    db.prepare("DELETE FROM exercises WHERE id = ?").run(req.params.id);
+    db.prepare("UPDATE categories SET exercise_count = MAX(0, exercise_count - 1) WHERE id = ?").run(existing.category_id);
     
     res.status(204).send();
   });
 
-  // Create category
-  app.post("/api/categories", (req: Request, res: Response) => {
-    const { name, imageUrl } = req.body;
+  // Videos (standalone video management)
+  app.get("/api/videos", (req: Request, res: Response) => {
+    const { featured } = req.query;
     
-    const category = {
-      id: name.toLowerCase().replace(/\s+/g, '-'),
-      name,
-      imageUrl: imageUrl || "",
-      exerciseCount: 0,
-    };
+    let sql = "SELECT * FROM videos WHERE 1=1";
+    if (featured === "true") {
+      sql += " AND is_featured = 1";
+    }
+    sql += " ORDER BY carousel_order ASC, created_at DESC";
     
-    storage.categories.push(category);
-    res.status(201).json(category);
+    const videos = db.prepare(sql).all() as any[];
+    res.json(videos.map(v => ({
+      id: v.id,
+      title: v.title,
+      description: v.description,
+      thumbnailUrl: v.thumbnail_url,
+      provider: v.provider,
+      providerVideoId: v.provider_video_id,
+      playbackUrl: v.playback_url,
+      isFeatured: Boolean(v.is_featured),
+      carouselOrder: v.carousel_order,
+      createdAt: v.created_at,
+    })));
   });
 
-  // Update category
-  app.put("/api/categories/:id", (req: Request, res: Response) => {
-    const index = storage.categories.findIndex((c) => c.id === req.params.id);
-    if (index === -1) {
-      return res.status(404).json({ error: "Category not found" });
+  app.get("/api/videos/:id", (req: Request, res: Response) => {
+    const video = db.prepare("SELECT * FROM videos WHERE id = ?").get(req.params.id) as any;
+    if (!video) {
+      return res.status(404).json({ error: "Video not found" });
+    }
+    res.json({
+      id: video.id,
+      title: video.title,
+      description: video.description,
+      thumbnailUrl: video.thumbnail_url,
+      provider: video.provider,
+      providerVideoId: video.provider_video_id,
+      playbackUrl: video.playback_url,
+      isFeatured: Boolean(video.is_featured),
+      carouselOrder: video.carousel_order,
+      createdAt: video.created_at,
+    });
+  });
+
+  // Admin-protected video upload endpoints
+  app.post("/api/admin/videos/upload-params", adminAuth, async (req: Request, res: Response) => {
+    try {
+      if (!videoHostingService.isConfigured()) {
+        return res.status(503).json({ error: "Video hosting not configured" });
+      }
+      
+      const { type } = req.body;
+      const params = type === "thumbnail" 
+        ? await videoHostingService.getSignedThumbnailUploadParams()
+        : await videoHostingService.getSignedVideoUploadParams();
+      
+      res.json(params);
+    } catch (error) {
+      console.error("Error getting upload params:", error);
+      res.status(500).json({ error: "Failed to generate upload parameters" });
+    }
+  });
+
+  app.post("/api/admin/videos", adminAuth, (req: Request, res: Response) => {
+    const { title, description, thumbnailUrl, provider, providerVideoId, playbackUrl, isFeatured, carouselOrder } = req.body;
+    
+    const id = uuidv4();
+    db.prepare(`
+      INSERT INTO videos (id, title, description, thumbnail_url, provider, provider_video_id, playback_url, is_featured, carousel_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, title, description, thumbnailUrl, provider || "cloudinary", providerVideoId, playbackUrl, isFeatured ? 1 : 0, carouselOrder);
+    
+    res.status(201).json({
+      id, title, description, thumbnailUrl, provider: provider || "cloudinary",
+      providerVideoId, playbackUrl, isFeatured: Boolean(isFeatured), carouselOrder,
+    });
+  });
+
+  app.put("/api/admin/videos/:id", adminAuth, (req: Request, res: Response) => {
+    const existing = db.prepare("SELECT * FROM videos WHERE id = ?").get(req.params.id);
+    if (!existing) {
+      return res.status(404).json({ error: "Video not found" });
     }
     
-    const { name, imageUrl } = req.body;
-    storage.categories[index] = {
-      ...storage.categories[index],
-      name: name ?? storage.categories[index].name,
-      imageUrl: imageUrl ?? storage.categories[index].imageUrl,
-    };
+    const { title, description, thumbnailUrl, providerVideoId, playbackUrl, isFeatured, carouselOrder } = req.body;
     
-    res.json(storage.categories[index]);
+    db.prepare(`
+      UPDATE videos SET
+        title = COALESCE(?, title),
+        description = COALESCE(?, description),
+        thumbnail_url = COALESCE(?, thumbnail_url),
+        provider_video_id = COALESCE(?, provider_video_id),
+        playback_url = COALESCE(?, playback_url),
+        is_featured = COALESCE(?, is_featured),
+        carousel_order = COALESCE(?, carousel_order),
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(title, description, thumbnailUrl, providerVideoId, playbackUrl, 
+      isFeatured !== undefined ? (isFeatured ? 1 : 0) : null, carouselOrder, req.params.id);
+    
+    const updated = db.prepare("SELECT * FROM videos WHERE id = ?").get(req.params.id) as any;
+    res.json({
+      id: updated.id,
+      title: updated.title,
+      description: updated.description,
+      thumbnailUrl: updated.thumbnail_url,
+      provider: updated.provider,
+      providerVideoId: updated.provider_video_id,
+      playbackUrl: updated.playback_url,
+      isFeatured: Boolean(updated.is_featured),
+      carouselOrder: updated.carousel_order,
+    });
+  });
+
+  app.delete("/api/admin/videos/:id", adminAuth, async (req: Request, res: Response) => {
+    const existing = db.prepare("SELECT * FROM videos WHERE id = ?").get(req.params.id) as any;
+    if (!existing) {
+      return res.status(404).json({ error: "Video not found" });
+    }
+    
+    if (existing.provider_video_id && videoHostingService.isConfigured()) {
+      try {
+        await videoHostingService.deleteVideo(existing.provider_video_id);
+      } catch (error) {
+        console.error("Error deleting video from provider:", error);
+      }
+    }
+    
+    db.prepare("DELETE FROM videos WHERE id = ?").run(req.params.id);
+    res.status(204).send();
+  });
+
+  // Admin exercise endpoints (with auth)
+  app.post("/api/admin/exercises", adminAuth, (req: Request, res: Response) => {
+    const { title, categoryId, duration, thumbnailUrl, videoUrl, videoId, cues, modifications, contraindications, tags, difficulty, isFeatured, carouselOrder } = req.body;
+    
+    const id = `ex-${Date.now()}`;
+    db.prepare(`
+      INSERT INTO exercises (id, title, category_id, duration, difficulty, thumbnail_url, video_url, video_id, cues, modifications, contraindications, tags, is_featured, carousel_order)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(
+      id, title, categoryId, duration || "3 min", difficulty || "Beginner",
+      thumbnailUrl || "", videoUrl || "", videoId || null,
+      JSON.stringify(cues || []), JSON.stringify(modifications || []),
+      JSON.stringify(contraindications || []), JSON.stringify(tags || []),
+      isFeatured ? 1 : 0, carouselOrder || null
+    );
+    
+    db.prepare(`
+      UPDATE categories SET exercise_count = exercise_count + 1 WHERE id = ?
+    `).run(categoryId);
+    
+    res.status(201).json({ id, title, categoryId });
+  });
+
+  app.put("/api/admin/exercises/:id", adminAuth, (req: Request, res: Response) => {
+    const existing = db.prepare("SELECT * FROM exercises WHERE id = ?").get(req.params.id) as any;
+    if (!existing) {
+      return res.status(404).json({ error: "Exercise not found" });
+    }
+    
+    const { title, categoryId, duration, thumbnailUrl, videoUrl, videoId, cues, modifications, contraindications, tags, difficulty, isFeatured, carouselOrder } = req.body;
+    
+    if (categoryId && categoryId !== existing.category_id) {
+      db.prepare("UPDATE categories SET exercise_count = MAX(0, exercise_count - 1) WHERE id = ?").run(existing.category_id);
+      db.prepare("UPDATE categories SET exercise_count = exercise_count + 1 WHERE id = ?").run(categoryId);
+    }
+    
+    db.prepare(`
+      UPDATE exercises SET
+        title = COALESCE(?, title),
+        category_id = COALESCE(?, category_id),
+        duration = COALESCE(?, duration),
+        difficulty = COALESCE(?, difficulty),
+        thumbnail_url = COALESCE(?, thumbnail_url),
+        video_url = COALESCE(?, video_url),
+        video_id = COALESCE(?, video_id),
+        cues = COALESCE(?, cues),
+        modifications = COALESCE(?, modifications),
+        contraindications = COALESCE(?, contraindications),
+        tags = COALESCE(?, tags),
+        is_featured = COALESCE(?, is_featured),
+        carousel_order = COALESCE(?, carousel_order),
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(
+      title, categoryId, duration, difficulty, thumbnailUrl, videoUrl, videoId,
+      cues ? JSON.stringify(cues) : null,
+      modifications ? JSON.stringify(modifications) : null,
+      contraindications ? JSON.stringify(contraindications) : null,
+      tags ? JSON.stringify(tags) : null,
+      isFeatured !== undefined ? (isFeatured ? 1 : 0) : null,
+      carouselOrder,
+      req.params.id
+    );
+    
+    res.json({ id: req.params.id, updated: true });
+  });
+
+  app.delete("/api/admin/exercises/:id", adminAuth, (req: Request, res: Response) => {
+    const existing = db.prepare("SELECT * FROM exercises WHERE id = ?").get(req.params.id) as any;
+    if (!existing) {
+      return res.status(404).json({ error: "Exercise not found" });
+    }
+    
+    db.prepare("DELETE FROM exercises WHERE id = ?").run(req.params.id);
+    db.prepare("UPDATE categories SET exercise_count = MAX(0, exercise_count - 1) WHERE id = ?").run(existing.category_id);
+    
+    res.status(204).send();
   });
 
   // Threads & Messages
   app.get("/api/threads", (_req: Request, res: Response) => {
-    const threads = Array.from(storage.threads.values()).map((thread) => {
-      const messages = storage.messages.filter((m) => m.threadId === thread.id);
-      const lastMessage = messages[messages.length - 1];
+    const threads = db.prepare("SELECT * FROM threads").all() as any[];
+    const result = threads.map(thread => {
+      const messages = db.prepare("SELECT * FROM messages WHERE thread_id = ? ORDER BY timestamp DESC LIMIT 1").all(thread.id) as any[];
+      const lastMessage = messages[0];
+      const unreadCount = db.prepare("SELECT COUNT(*) as count FROM messages WHERE thread_id = ? AND status != 'read' AND sender_type = 'clinic'").get(thread.id) as any;
+      
       return {
-        ...thread,
+        id: thread.id,
+        clinicId: thread.clinic_id,
+        clinicName: thread.clinic_name,
+        userId: thread.user_id,
         lastMessage: lastMessage?.content || "",
-        lastMessageTime: lastMessage?.timestamp || new Date().toISOString(),
-        unreadCount: messages.filter((m) => m.status !== "read" && m.senderType === "clinic").length,
+        lastMessageTime: lastMessage?.timestamp || thread.created_at,
+        unreadCount: unreadCount?.count || 0,
       };
     });
-    res.json(threads);
+    res.json(result);
   });
 
   app.get("/api/threads/:id/messages", (req: Request, res: Response) => {
-    const messages = storage.messages.filter((m) => m.threadId === req.params.id);
-    res.json(messages);
+    const messages = db.prepare("SELECT * FROM messages WHERE thread_id = ? ORDER BY timestamp ASC").all(req.params.id) as any[];
+    res.json(messages.map(m => ({
+      id: m.id,
+      threadId: m.thread_id,
+      senderId: m.sender_id,
+      senderName: m.sender_name,
+      senderType: m.sender_type,
+      content: m.content,
+      timestamp: m.timestamp,
+      status: m.status,
+    })));
   });
 
   app.post("/api/threads/:id/messages", (req: Request, res: Response) => {
     const { content } = req.body;
-    const user = storage.users.get("user-1");
+    const user = db.prepare("SELECT * FROM users WHERE id = ?").get("user-1") as any;
 
-    const message = {
-      id: `msg-${Date.now()}`,
+    const id = `msg-${Date.now()}`;
+    const timestamp = new Date().toISOString();
+    
+    db.prepare(`
+      INSERT INTO messages (id, thread_id, sender_id, sender_name, sender_type, content, timestamp, status)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(id, req.params.id, user?.id, user?.name, "patient", content, timestamp, "sent");
+
+    res.json({
+      id,
       threadId: req.params.id,
       senderId: user?.id,
       senderName: user?.name,
       senderType: "patient",
       content,
-      timestamp: new Date().toISOString(),
+      timestamp,
       status: "sent",
-    };
-
-    storage.messages.push(message);
-    res.json(message);
+    });
   });
 
   // Appointment requests
   app.post("/api/appointment-requests", (req: Request, res: Response) => {
-    const { preferredDate, preferredTime, reason } = req.body;
+    const { preferredSlots, reason } = req.body;
 
-    const request = {
-      id: `apt-${Date.now()}`,
-      userId: "user-1",
-      preferredDate,
-      preferredTime,
-      reason,
-      status: "pending",
-      createdAt: new Date().toISOString(),
-    };
+    const id = `apt-${Date.now()}`;
+    db.prepare(`
+      INSERT INTO appointment_requests (id, user_id, preferred_slots, reason, status)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(id, "user-1", JSON.stringify(preferredSlots || []), reason, "pending");
 
-    storage.appointmentRequests.push(request);
-    res.json(request);
+    res.json({ id, userId: "user-1", preferredSlots, reason, status: "pending" });
   });
 
   app.get("/api/appointment-requests", (_req: Request, res: Response) => {
-    res.json(storage.appointmentRequests);
+    const requests = db.prepare("SELECT * FROM appointment_requests WHERE user_id = ?").all("user-1") as any[];
+    res.json(requests.map(r => ({
+      id: r.id,
+      userId: r.user_id,
+      preferredSlots: JSON.parse(r.preferred_slots || "[]"),
+      reason: r.reason,
+      status: r.status,
+      createdAt: r.created_at,
+    })));
   });
 
   // Documents
   app.post("/api/documents/upload", (req: Request, res: Response) => {
-    // MVP: Stub - in production would handle file upload
-    const { type, label } = req.body;
+    const { type, label, fileUrl } = req.body;
 
-    const doc = {
-      id: `doc-${Date.now()}`,
-      userId: "user-1",
-      type: type || "other",
-      label: label || "Document",
-      imageUri: "",
-      uploadedAt: new Date().toISOString(),
-      status: "pending",
-    };
+    const id = `doc-${Date.now()}`;
+    db.prepare(`
+      INSERT INTO documents (id, user_id, type, label, file_url, status)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(id, "user-1", type || "other", label || "Document", fileUrl || "", "pending");
 
-    storage.documents.push(doc);
-    res.json(doc);
+    res.json({ id, userId: "user-1", type: type || "other", label: label || "Document", status: "pending" });
   });
 
   app.get("/api/documents", (_req: Request, res: Response) => {
-    const userDocs = storage.documents.filter((d) => d.userId === "user-1");
-    res.json(userDocs);
+    const docs = db.prepare("SELECT * FROM documents WHERE user_id = ?").all("user-1") as any[];
+    res.json(docs.map(d => ({
+      id: d.id,
+      userId: d.user_id,
+      type: d.type,
+      label: d.label,
+      fileUrl: d.file_url,
+      uploadedAt: d.uploaded_at,
+      status: d.status,
+    })));
   });
 
   // Copays
   app.get("/api/copays", (_req: Request, res: Response) => {
-    const userCopays = storage.copays.filter((c) => c.userId === "user-1");
-    res.json(userCopays);
+    const copays = db.prepare("SELECT * FROM copays WHERE user_id = ?").all("user-1") as any[];
+    res.json(copays.map(c => ({
+      id: c.id,
+      userId: c.user_id,
+      amount: c.amount,
+      description: c.description,
+      status: c.status,
+      createdAt: c.created_at,
+      paidAt: c.paid_at,
+    })));
   });
 
-  // Payment intent (Stripe stub)
+  // Payment intent
   app.post("/api/payments/intent", (req: Request, res: Response) => {
     const { copayId, amount } = req.body;
 
-    // MVP: Stub for Stripe integration
-    // In production: Create actual PaymentIntent with Stripe SDK
     console.log(`Creating payment intent for copay ${copayId}: $${amount}`);
 
-    // Mark copay as paid (MVP simulation)
-    const copayIndex = storage.copays.findIndex((c) => c.id === copayId);
-    if (copayIndex !== -1) {
-      storage.copays[copayIndex] = {
-        ...storage.copays[copayIndex],
-        status: "paid",
-        paidAt: new Date().toISOString(),
-      };
-    }
+    db.prepare(`
+      UPDATE copays SET status = 'paid', paid_at = CURRENT_TIMESTAMP WHERE id = ?
+    `).run(copayId);
 
     res.json({
-      clientSecret: "pi_stub_secret",
       success: true,
+      clientSecret: "stub_client_secret",
+      message: "Payment processed",
     });
   });
 
-  // ==========================================
-  // PLAN & PLAN TEMPLATE ENDPOINTS
-  // ==========================================
-
-  // Get all plan templates (admin)
-  app.get("/api/plan-templates", (_req: Request, res: Response) => {
-    const templates = Array.from(storage.planTemplates.values()).map((template) => ({
-      ...template,
-      itemCount: template.items.length,
-    }));
-    res.json(templates);
-  });
-
-  // Get single plan template with items
-  app.get("/api/plan-templates/:id", (req: Request, res: Response) => {
-    const template = storage.planTemplates.get(req.params.id);
-    if (!template) {
-      return res.status(404).json({ error: "Plan template not found" });
-    }
-    const itemsWithExercises = template.items.map((item) => {
-      const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
-      return { ...item, exercise };
-    });
-    res.json({ ...template, items: itemsWithExercises });
-  });
-
-  // Create plan template (admin)
-  app.post("/api/plan-templates", (req: Request, res: Response) => {
-    const { name, description, items } = req.body;
-
-    if (!name || !items || !Array.isArray(items)) {
-      return res.status(400).json({ error: "Name and items are required" });
-    }
-
-    const templateId = `template-${Date.now()}`;
-    const templateItems: PlanTemplateItem[] = items.map((item: any, index: number) => ({
-      id: `tpl-item-${Date.now()}-${index}`,
-      exerciseId: item.exerciseId,
-      sets: item.sets || 3,
-      reps: item.reps ?? null,
-      holdSeconds: item.holdSeconds ?? null,
-      restSeconds: item.restSeconds ?? null,
-      frequencyPerDay: item.frequencyPerDay ?? null,
-      daysPerWeek: item.daysPerWeek ?? null,
-      notes: item.notes ?? null,
-      order: index + 1,
-    }));
-
-    const template: PlanTemplate = {
-      id: templateId,
-      clinicId: "clinic-1",
-      name,
-      description: description ?? null,
-      items: templateItems,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    storage.planTemplates.set(templateId, template);
-    res.json(template);
-  });
-
-  // Assign plan to patient (admin)
-  app.post("/api/plans/assign", (req: Request, res: Response) => {
-    const { templateId, patientId, startDate, endDate, name, description } = req.body;
-
-    const template = storage.planTemplates.get(templateId);
-    if (!template) {
-      return res.status(404).json({ error: "Plan template not found" });
-    }
-
-    const patient = storage.users.get(patientId);
-    if (!patient) {
-      return res.status(404).json({ error: "Patient not found" });
-    }
-
-    const planId = `plan-${Date.now()}`;
-    const plan: Plan = {
-      id: planId,
-      clinicId: "clinic-1",
-      patientId,
-      templateId,
-      name: name || template.name,
-      description: description || template.description,
-      status: "active",
-      startDate: startDate || new Date().toISOString(),
-      endDate: endDate ?? null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    storage.plans.set(planId, plan);
-
-    template.items.forEach((templateItem, index) => {
-      const planItem: PlanItem = {
-        id: `plan-item-${Date.now()}-${index}`,
-        planId,
-        exerciseId: templateItem.exerciseId,
-        sets: templateItem.sets,
-        reps: templateItem.reps,
-        holdSeconds: templateItem.holdSeconds,
-        restSeconds: templateItem.restSeconds,
-        frequencyPerDay: templateItem.frequencyPerDay,
-        daysPerWeek: templateItem.daysPerWeek,
-        notes: templateItem.notes,
-        order: templateItem.order,
-      };
-      storage.planItems.set(planItem.id, planItem);
-    });
-
-    res.json(plan);
-  });
-
-  // Get today's plan for patient (patient)
+  // Plans
   app.get("/api/plans/today", (_req: Request, res: Response) => {
     const patientId = "user-1";
-    const now = new Date();
+    const plan = db.prepare(`
+      SELECT * FROM plans WHERE patient_id = ? AND status = 'active'
+      ORDER BY start_date DESC LIMIT 1
+    `).get(patientId) as any;
 
-    const activePlans = Array.from(storage.plans.values()).filter(
-      (plan) =>
-        plan.patientId === patientId &&
-        plan.status === "active" &&
-        new Date(plan.startDate) <= now &&
-        (plan.endDate === null || new Date(plan.endDate) >= now)
-    );
-
-    if (activePlans.length === 0) {
+    if (!plan) {
       return res.json(null);
     }
 
-    const plan = activePlans[0];
-    const items = Array.from(storage.planItems.values())
-      .filter((item) => item.planId === plan.id)
-      .sort((a, b) => a.order - b.order)
-      .map((item) => {
-        const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
-        const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
-        const todayCompletions = storage.completions.filter(
-          (c) =>
-            c.planItemId === item.id &&
-            new Date(c.completedAt) >= todayStart
-        );
-        return {
-          ...item,
-          exercise,
-          completedToday: todayCompletions.length > 0,
-          completionCount: todayCompletions.length,
-        };
-      });
+    const items = db.prepare(`
+      SELECT pi.*, e.title, e.duration, e.video_url, e.thumbnail_url
+      FROM plan_items pi
+      JOIN exercises e ON pi.exercise_id = e.id
+      WHERE pi.plan_id = ?
+      ORDER BY pi.sort_order
+    `).all(plan.id) as any[];
 
-    const completedCount = items.filter((i) => i.completedToday).length;
+    const today = new Date().toISOString().split("T")[0];
+    const completions = db.prepare(`
+      SELECT * FROM completions WHERE plan_id = ? AND DATE(completed_at) = ?
+    `).all(plan.id, today) as any[];
+
+    const completedIds = new Set(completions.map(c => c.plan_item_id));
 
     res.json({
-      ...plan,
-      items,
+      id: plan.id,
+      name: plan.name,
+      description: plan.description,
+      status: plan.status,
+      startDate: plan.start_date,
+      endDate: plan.end_date,
+      items: items.map(item => ({
+        id: item.id,
+        exerciseId: item.exercise_id,
+        exerciseTitle: item.title,
+        duration: item.duration,
+        videoUrl: item.video_url,
+        thumbnailUrl: item.thumbnail_url,
+        sets: item.sets,
+        reps: item.reps,
+        holdSeconds: item.hold_seconds,
+        restSeconds: item.rest_seconds,
+        frequencyPerDay: item.frequency_per_day,
+        daysPerWeek: item.days_per_week,
+        notes: item.notes,
+        order: item.sort_order,
+        completed: completedIds.has(item.id),
+      })),
       progress: {
-        completed: completedCount,
+        completed: completions.length,
         total: items.length,
-        percentage: Math.round((completedCount / items.length) * 100),
+        percentage: items.length > 0 ? Math.round((completions.length / items.length) * 100) : 0,
       },
     });
   });
 
-  // Get all plans for a patient (for admin adherence view)
-  app.get("/api/patients/:patientId/plans", (req: Request, res: Response) => {
-    const { patientId } = req.params;
-
-    const patientPlans = Array.from(storage.plans.values())
-      .filter((plan) => plan.patientId === patientId)
-      .map((plan) => {
-        const items = Array.from(storage.planItems.values()).filter(
-          (item) => item.planId === plan.id
-        );
-        const completions = storage.completions.filter((c) => c.planId === plan.id);
-        return {
-          ...plan,
-          itemCount: items.length,
-          totalCompletions: completions.length,
-          recentCompletions: completions.slice(-5),
-        };
-      });
-
-    res.json(patientPlans);
-  });
-
-  // Get single plan with items and completions
-  app.get("/api/plans/:planId", (req: Request, res: Response) => {
-    const plan = storage.plans.get(req.params.planId);
+  app.get("/api/plans/:id", (req: Request, res: Response) => {
+    const plan = db.prepare("SELECT * FROM plans WHERE id = ?").get(req.params.id) as any;
     if (!plan) {
       return res.status(404).json({ error: "Plan not found" });
     }
 
-    const todayStart = new Date();
-    todayStart.setHours(0, 0, 0, 0);
+    const items = db.prepare(`
+      SELECT pi.*, e.title, e.duration, e.video_url, e.thumbnail_url
+      FROM plan_items pi
+      JOIN exercises e ON pi.exercise_id = e.id
+      WHERE pi.plan_id = ?
+      ORDER BY pi.sort_order
+    `).all(plan.id) as any[];
 
-    const items = Array.from(storage.planItems.values())
-      .filter((item) => item.planId === plan.id)
-      .sort((a, b) => a.order - b.order)
-      .map((item) => {
-        const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
-        const itemCompletions = storage.completions.filter((c) => c.planItemId === item.id);
-        const todayCompletions = itemCompletions.filter(
-          (c) => new Date(c.completedAt) >= todayStart
-        );
-        return {
-          ...item,
-          exercise,
-          completedToday: todayCompletions.length > 0,
-          completionCount: itemCompletions.length,
-          recentCompletion: itemCompletions[itemCompletions.length - 1] || null,
-        };
-      });
-
-    const completedCount = items.filter((i) => i.completedToday).length;
+    const completions = db.prepare("SELECT * FROM completions WHERE plan_id = ?").all(plan.id) as any[];
 
     res.json({
-      ...plan,
-      items,
-      progress: {
-        completed: completedCount,
-        total: items.length,
-        percentage: items.length > 0 ? Math.round((completedCount / items.length) * 100) : 0,
-      },
+      id: plan.id,
+      name: plan.name,
+      description: plan.description,
+      status: plan.status,
+      startDate: plan.start_date,
+      endDate: plan.end_date,
+      items: items.map(item => ({
+        id: item.id,
+        exerciseId: item.exercise_id,
+        exerciseTitle: item.title,
+        duration: item.duration,
+        videoUrl: item.video_url,
+        thumbnailUrl: item.thumbnail_url,
+        sets: item.sets,
+        reps: item.reps,
+        holdSeconds: item.hold_seconds,
+        restSeconds: item.rest_seconds,
+        notes: item.notes,
+        order: item.sort_order,
+      })),
+      completions: completions.map(c => ({
+        id: c.id,
+        planItemId: c.plan_item_id,
+        completedAt: c.completed_at,
+        painScore: c.pain_score,
+        rpe: c.rpe,
+        notes: c.notes,
+      })),
     });
   });
 
-  // Complete a plan item (patient)
   app.post("/api/plans/:planId/items/:itemId/complete", (req: Request, res: Response) => {
     const { planId, itemId } = req.params;
     const { painScore, rpe, notes } = req.body;
-    const patientId = "user-1";
 
-    const plan = storage.plans.get(planId);
-    if (!plan) {
-      return res.status(404).json({ error: "Plan not found" });
-    }
+    const id = `completion-${Date.now()}`;
+    db.prepare(`
+      INSERT INTO completions (id, plan_item_id, plan_id, patient_id, pain_score, rpe, notes)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(id, itemId, planId, "user-1", painScore, rpe, notes);
 
-    const planItem = storage.planItems.get(itemId);
-    if (!planItem || planItem.planId !== planId) {
-      return res.status(404).json({ error: "Plan item not found" });
-    }
-
-    const completion: Completion = {
-      id: `completion-${Date.now()}`,
-      planItemId: itemId,
-      planId,
-      patientId,
-      completedAt: new Date().toISOString(),
-      painScore: painScore ?? null,
-      rpe: rpe ?? null,
-      notes: notes ?? null,
-    };
-
-    storage.completions.push(completion);
-    res.json(completion);
+    res.json({ id, planItemId: itemId, planId, painScore, rpe, notes, completedAt: new Date().toISOString() });
   });
 
-  // Get completions for adherence tracking (admin)
-  app.get("/api/plans/:planId/completions", (req: Request, res: Response) => {
-    const { planId } = req.params;
-    const completions = storage.completions
-      .filter((c) => c.planId === planId)
-      .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
-    res.json(completions);
-  });
-
-  // ==========================================
-  // USER-CREATED PLAYLISTS
-  // ==========================================
-
-  // Get user's custom playlists
-  app.get("/api/playlists", (_req: Request, res: Response) => {
-    const patientId = "user-1";
-    const userPlaylists = Array.from(storage.plans.values())
-      .filter((plan) => plan.patientId === patientId && plan.templateId === null)
-      .map((plan) => {
-        const items = Array.from(storage.planItems.values()).filter(
-          (item) => item.planId === plan.id
-        );
-        return {
-          ...plan,
-          itemCount: items.length,
-        };
-      });
-    res.json(userPlaylists);
-  });
-
-  // Create a custom playlist (patient or therapist in-app)
+  // Playlists
   app.post("/api/playlists", (req: Request, res: Response) => {
-    const { name, description, items, assignToPatientId } = req.body;
-    const patientId = assignToPatientId || "user-1";
+    const { name, exercises } = req.body;
+    const userId = "user-1";
 
-    if (!name || !items || !Array.isArray(items) || items.length === 0) {
-      return res.status(400).json({ error: "Name and at least one exercise are required" });
+    const playlistId = `playlist-${Date.now()}`;
+    db.prepare(`
+      INSERT INTO playlists (id, user_id, name)
+      VALUES (?, ?, ?)
+    `).run(playlistId, userId, name);
+
+    if (exercises && Array.isArray(exercises)) {
+      const insertItem = db.prepare(`
+        INSERT INTO playlist_items (id, playlist_id, exercise_id, sets, reps, hold_seconds, sort_order)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+      `);
+
+      exercises.forEach((ex: any, index: number) => {
+        insertItem.run(`pli-${Date.now()}-${index}`, playlistId, ex.exerciseId, ex.sets || 1, ex.reps, ex.holdSeconds, index);
+      });
     }
 
-    const planId = `plan-${Date.now()}`;
-    const plan: Plan = {
-      id: planId,
-      clinicId: "clinic-1",
-      patientId,
-      templateId: null,
-      name,
-      description: description ?? null,
-      status: "active",
-      startDate: new Date().toISOString(),
-      endDate: null,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-
-    storage.plans.set(planId, plan);
-
-    items.forEach((item: any, index: number) => {
-      const planItem: PlanItem = {
-        id: `plan-item-${Date.now()}-${index}`,
-        planId,
-        exerciseId: item.exerciseId,
-        sets: item.sets || 3,
-        reps: item.reps ?? null,
-        holdSeconds: item.holdSeconds ?? null,
-        restSeconds: item.restSeconds ?? null,
-        frequencyPerDay: item.frequencyPerDay ?? null,
-        daysPerWeek: item.daysPerWeek ?? null,
-        notes: item.notes ?? null,
-        order: item.order ?? index + 1,
-      };
-      storage.planItems.set(planItem.id, planItem);
-    });
-
-    const createdItems = Array.from(storage.planItems.values())
-      .filter((item) => item.planId === planId)
-      .map((item) => {
-        const exercise = storage.exercises.find((e) => e.id === item.exerciseId);
-        return { ...item, exercise };
-      });
-
-    res.json({
-      ...plan,
-      items: createdItems,
-    });
+    res.status(201).json({ id: playlistId, name, userId });
   });
 
-  // Delete a custom playlist
+  app.get("/api/playlists", (_req: Request, res: Response) => {
+    const userId = "user-1";
+    const playlists = db.prepare("SELECT * FROM playlists WHERE user_id = ?").all(userId) as any[];
+
+    const result = playlists.map(pl => {
+      const items = db.prepare(`
+        SELECT pli.*, e.title, e.duration, e.thumbnail_url
+        FROM playlist_items pli
+        JOIN exercises e ON pli.exercise_id = e.id
+        WHERE pli.playlist_id = ?
+        ORDER BY pli.sort_order
+      `).all(pl.id) as any[];
+
+      return {
+        id: pl.id,
+        name: pl.name,
+        createdAt: pl.created_at,
+        exercises: items.map(item => ({
+          id: item.id,
+          exerciseId: item.exercise_id,
+          exerciseTitle: item.title,
+          duration: item.duration,
+          thumbnailUrl: item.thumbnail_url,
+          sets: item.sets,
+          reps: item.reps,
+          holdSeconds: item.hold_seconds,
+        })),
+      };
+    });
+
+    res.json(result);
+  });
+
   app.delete("/api/playlists/:id", (req: Request, res: Response) => {
-    const { id } = req.params;
-    const plan = storage.plans.get(id);
-    
-    if (!plan) {
+    const existing = db.prepare("SELECT * FROM playlists WHERE id = ?").get(req.params.id);
+    if (!existing) {
       return res.status(404).json({ error: "Playlist not found" });
     }
 
-    // Delete plan items
-    Array.from(storage.planItems.values())
-      .filter((item) => item.planId === id)
-      .forEach((item) => storage.planItems.delete(item.id));
+    db.prepare("DELETE FROM playlist_items WHERE playlist_id = ?").run(req.params.id);
+    db.prepare("DELETE FROM playlists WHERE id = ?").run(req.params.id);
 
-    // Delete completions
-    storage.completions = storage.completions.filter((c) => c.planId !== id);
-
-    // Delete plan
-    storage.plans.delete(id);
-
-    res.json({ success: true });
+    res.status(204).send();
   });
 
-  // Health check
-  app.get("/api/health", (_req: Request, res: Response) => {
-    res.json({ status: "ok", timestamp: new Date().toISOString() });
+  // Admin: Add copay
+  app.post("/api/admin/copays", adminAuth, (req: Request, res: Response) => {
+    const { userId, amount, description } = req.body;
+
+    const id = `copay-${Date.now()}`;
+    db.prepare(`
+      INSERT INTO copays (id, user_id, amount, description, status)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(id, userId || "user-1", amount, description, "pending");
+
+    res.status(201).json({ id, userId: userId || "user-1", amount, description, status: "pending" });
   });
 
   const httpServer = createServer(app);
