@@ -142,10 +142,17 @@ data/
 - `GET /api/threads/:id/messages` - Get messages
 - `POST /api/threads/:id/messages` - Send message
 
-### Appointments & Documents
+### Activity & Appointments
+- `GET /api/activity-stats` - Get user's activity stats (active days, completed classes, days until next appointment)
+- `GET /api/appointment-history` - Get user's appointment history (next appointment, completed appointments count)
 - `POST /api/appointment-requests` - Request appointment
 - `POST /api/documents/upload` - Upload document
 - `GET /api/documents` - List documents
+
+### Admin - Patient Management
+- `GET /api/admin/patients` - List all patients (requires x-admin-secret)
+- `PUT /api/admin/users/:id/appointment` - Set patient's next appointment date (requires x-admin-secret)
+- `POST /api/admin/users/:id/completed-appointment` - Increment patient's completed appointment count (requires x-admin-secret)
 
 ### Plans
 - `GET /api/plans/today` - Get user's active plan for today
@@ -183,6 +190,12 @@ data/
 
 ## Recent Changes
 
+- **Activity Tracker & Appointment History** (Complete - Jan 2026)
+  - Home screen: Activity tracker showing Active Days, Completed Classes, Days to Appointment
+  - Profile screen: Appointment History section showing next appointment and completed visits
+  - Admin portal: Patient management with appointment scheduling and visit tracking
+  - Backend: /api/activity-stats and /api/appointment-history endpoints
+  - Future: Integration with WebPT and Prompt Health (PromptEMR) for EMR appointment data
 - **SQLite Database & Video Hosting Backend** (Complete - Jan 2026)
   - Database: SQLite with better-sqlite3, stored in data/renewpt.db
   - Database schema: videos, exercises, categories, users, plans, messages tables
