@@ -127,8 +127,9 @@ export default function HomeScreen() {
   return (
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
       <Image 
+        key={`bg-icon-${isDark ? 'dark' : 'light'}`}
         source={iconImage}
-        style={[styles.backgroundIcon, isDark && { tintColor: theme.textMuted }]}
+        style={[styles.backgroundIcon, isDark ? { tintColor: theme.textMuted } : undefined]}
         resizeMode="contain"
       />
       <ScrollView
@@ -152,8 +153,9 @@ export default function HomeScreen() {
       >
         <View style={styles.brandHeader}>
           <Image 
+            key={`text-logo-${isDark ? 'dark' : 'light'}`}
             source={textLogoImage}
-            style={[styles.textLogo, isDark && { tintColor: theme.text }]}
+            style={[styles.textLogo, isDark ? { tintColor: theme.text } : undefined]}
             resizeMode="contain"
           />
         </View>
