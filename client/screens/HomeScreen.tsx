@@ -69,7 +69,7 @@ interface ActivityStats {
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
 
@@ -128,7 +128,7 @@ export default function HomeScreen() {
     <View style={[styles.container, { backgroundColor: theme.backgroundRoot }]}>
       <Image 
         source={iconImage}
-        style={styles.backgroundIcon}
+        style={[styles.backgroundIcon, isDark && { tintColor: theme.textMuted }]}
         resizeMode="contain"
       />
       <ScrollView
@@ -153,7 +153,7 @@ export default function HomeScreen() {
         <View style={styles.brandHeader}>
           <Image 
             source={textLogoImage}
-            style={styles.textLogo}
+            style={[styles.textLogo, isDark && { tintColor: theme.text }]}
             resizeMode="contain"
           />
         </View>

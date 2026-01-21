@@ -24,7 +24,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get("window");
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const navigation = useNavigation<NavigationProp>();
 
   const [query, setQuery] = useState("");
@@ -142,7 +142,7 @@ export default function SearchScreen() {
         <View style={styles.logoContainer}>
           <Image 
             source={textLogoImage}
-            style={styles.textLogo}
+            style={[styles.textLogo, isDark && { tintColor: theme.text }]}
             resizeMode="contain"
           />
         </View>

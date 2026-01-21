@@ -8,6 +8,7 @@ import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { KeyboardAwareScrollViewCompat } from "@/components/KeyboardAwareScrollViewCompat";
 import { ThemedText } from "@/components/ThemedText";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
@@ -17,6 +18,7 @@ type Props = {
 
 export default function LoginScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
+  const { theme, isDark } = useTheme();
   const { login, verifyToken } = useAuth();
 
   const [email, setEmail] = useState("");
@@ -60,10 +62,14 @@ export default function LoginScreen({ navigation }: Props) {
     setIsLoading(false);
   };
 
+  const gradientColors: [string, string, string] = isDark 
+    ? ["#0D1117", "#161B22", "#0D1117"] 
+    : ["#F8F9FA", "#E8ECF0", "#F0F2F5"];
+
   return (
     <View style={styles.container}>
       <LinearGradient
-        colors={["#F8F9FA", "#E8ECF0", "#F0F2F5"]}
+        colors={gradientColors}
         locations={[0, 0.5, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -80,25 +86,25 @@ export default function LoginScreen({ navigation }: Props) {
         <View style={styles.header}>
           <Image
             source={require("../assets/images/icon-only.png")}
-            style={styles.icon}
+            style={[styles.icon, isDark && { tintColor: theme.text }]}
             resizeMode="contain"
           />
           <Image
             source={require("../assets/images/text-logo.png")}
-            style={styles.textLogo}
+            style={[styles.textLogo, isDark && { tintColor: theme.text }]}
             resizeMode="contain"
           />
         </View>
 
-        <View style={styles.formCard}>
+        <View style={[styles.formCard, { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder }]}>
           {!showTokenInput ? (
             <>
               <View style={styles.inputRow}>
-                <Feather name="mail" size={18} color="#8E8E93" style={styles.inputIcon} />
+                <Feather name="mail" size={18} color={theme.textMuted} style={styles.inputIcon} />
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { color: theme.text }]}
                   placeholder="Email Address"
-                  placeholderTextColor="#8E8E93"
+                  placeholderTextColor={theme.textMuted}
                   value={email}
                   onChangeText={setEmail}
                   keyboardType="email-address"
@@ -106,13 +112,13 @@ export default function LoginScreen({ navigation }: Props) {
                   autoComplete="email"
                 />
               </View>
-              <View style={styles.divider} />
+              <View style={[styles.divider, { backgroundColor: theme.divider }]} />
               <View style={styles.inputRow}>
-                <Feather name="hash" size={18} color="#8E8E93" style={styles.inputIcon} />
+                <Feather name="hash" size={18} color={theme.textMuted} style={styles.inputIcon} />
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { color: theme.text }]}
                   placeholder="Clinic Code"
-                  placeholderTextColor="#8E8E93"
+                  placeholderTextColor={theme.textMuted}
                   value={clinicCode}
                   onChangeText={setClinicCode}
                   autoCapitalize="characters"
@@ -124,17 +130,17 @@ export default function LoginScreen({ navigation }: Props) {
               <View style={styles.tokenInfo}>
                 <ThemedText
                   type="body"
-                  style={{ color: "#666", textAlign: "center" }}
+                  style={{ color: theme.textSecondary, textAlign: "center" }}
                 >
                   Check your email for a login link, or enter "demo123" to continue
                 </ThemedText>
               </View>
               <View style={styles.inputRow}>
-                <Feather name="key" size={18} color="#8E8E93" style={styles.inputIcon} />
+                <Feather name="key" size={18} color={theme.textMuted} style={styles.inputIcon} />
                 <TextInput
-                  style={styles.input}
+                  style={[styles.input, { color: theme.text }]}
                   placeholder="Enter your token"
-                  placeholderTextColor="#8E8E93"
+                  placeholderTextColor={theme.textMuted}
                   value={token}
                   onChangeText={setToken}
                   autoCapitalize="none"
