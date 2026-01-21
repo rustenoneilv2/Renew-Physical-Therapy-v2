@@ -200,6 +200,13 @@ data/
 
 ## Recent Changes
 
+- **Dark Mode System** (Complete - Jan 2026)
+  - ThemeContext provider with system theme detection and night hours auto-dark (7PM-7AM)
+  - Three theme modes: Light, Dark, System (defaults to System)
+  - Theme preference persisted in AsyncStorage
+  - Complete dark color palette with WCAG AA contrast compliance
+  - All navigation (headers, tab bars) responds to theme changes
+  - ThemedStatusBar component adjusts status bar style automatically
 - **Settings Section** (Complete - Jan 2026)
   - Profile screen: Added Settings row navigating to SettingsScreen
   - Settings: Theme, Privacy Policy, Terms of Service, Health App Connection
