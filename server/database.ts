@@ -241,6 +241,16 @@ export function initializeDatabase() {
     // Column already exists, ignore
   }
 
+  // Migration: Set placeholder next_appointment for demo user if null
+  const demoUser = db.prepare("SELECT next_appointment FROM users WHERE id = ?").get("user-1") as { next_appointment: string | null } | undefined;
+  if (demoUser && !demoUser.next_appointment) {
+    const nextAppointmentDate = new Date();
+    nextAppointmentDate.setDate(nextAppointmentDate.getDate() + 5);
+    const nextAppointmentStr = nextAppointmentDate.toISOString().split('T')[0];
+    db.prepare("UPDATE users SET next_appointment = ?, completed_appointments = 3 WHERE id = ?").run(nextAppointmentStr, "user-1");
+    console.log("Set placeholder appointment for demo user:", nextAppointmentStr);
+  }
+
   console.log("Database initialized successfully");
 }
 
@@ -406,10 +416,14 @@ export function seedDatabase() {
     }
 
     const insertUser = db.prepare(`
-      INSERT INTO users (id, email, name, role, clinic_id, clinic_name, clinic_code)
-      VALUES (?, ?, ?, ?, ?, ?, ?)
+      INSERT INTO users (id, email, name, role, clinic_id, clinic_name, clinic_code, next_appointment, completed_appointments)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `);
-    insertUser.run("user-1", "patient@renewpt.com", "John Smith", "PATIENT", "clinic-1", "Renew Physical Therapy", "RENEW01");
+    // Set next appointment to 5 days from now as placeholder
+    const nextAppointmentDate = new Date();
+    nextAppointmentDate.setDate(nextAppointmentDate.getDate() + 5);
+    const nextAppointmentStr = nextAppointmentDate.toISOString().split('T')[0];
+    insertUser.run("user-1", "patient@renewpt.com", "John Smith", "PATIENT", "clinic-1", "Renew Physical Therapy", "RENEW01", nextAppointmentStr, 3);
 
     const insertThread = db.prepare(`
       INSERT INTO threads (id, clinic_id, clinic_name, user_id)
