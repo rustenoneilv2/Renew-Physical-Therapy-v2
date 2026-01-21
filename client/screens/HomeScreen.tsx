@@ -1,4 +1,4 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { View, ScrollView, Pressable, RefreshControl, StyleSheet, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
@@ -21,6 +21,52 @@ const textLogoImage = require("../assets/images/text-logo.png");
 const iconImage = require("../assets/images/icon-only.png");
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  
+  const morningGreetings = [
+    "Good morning,",
+    "Rise and shine,",
+    "Morning,",
+    "Top of the morning,",
+  ];
+  
+  const afternoonGreetings = [
+    "Good afternoon,",
+    "Hey there,",
+    "Hope your day is going well,",
+    "Afternoon,",
+  ];
+  
+  const eveningGreetings = [
+    "Good evening,",
+    "Evening,",
+    "Winding down,",
+    "Hope you had a great day,",
+  ];
+  
+  const genericGreetings = [
+    "Welcome back,",
+    "Hi,",
+    "Hello,",
+    "Great to see you,",
+    "Ready to move,",
+  ];
+  
+  let greetings: string[];
+  
+  if (hour >= 5 && hour < 12) {
+    greetings = [...morningGreetings, ...genericGreetings];
+  } else if (hour >= 12 && hour < 17) {
+    greetings = [...afternoonGreetings, ...genericGreetings];
+  } else {
+    greetings = [...eveningGreetings, ...genericGreetings];
+  }
+  
+  const randomIndex = Math.floor(Math.random() * greetings.length);
+  return greetings[randomIndex];
+}
 
 interface Exercise {
   id: string;
@@ -72,6 +118,8 @@ export default function HomeScreen() {
   const { theme, isDark } = useTheme();
   const navigation = useNavigation<NavigationProp>();
   const { user } = useAuth();
+  
+  const [greeting] = useState(() => getGreeting());
 
   const { data: todaysPlan, isLoading: planLoading, refetch: refetchPlan, isRefetching } = useQuery<TodaysPlan | null>({
     queryKey: ["/api/plans/today"],
@@ -162,7 +210,7 @@ export default function HomeScreen() {
 
         <View style={styles.welcome}>
           <ThemedText type="body" style={{ color: theme.textSecondary }}>
-            Welcome back,
+            {greeting}
           </ThemedText>
           <ThemedText type="h1">{user?.name || "Patient"}</ThemedText>
         </View>
