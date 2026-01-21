@@ -45,6 +45,16 @@ Renew Physical Therapy is a private, invite-only mobile application for physical
 - Appointment request submission
 - Copay payment processing (Stripe integration stub)
 
+### Settings
+- Theme selection (Light/Dark/System) - Dark mode coming soon
+- Privacy Policy (in-app page with placeholder legal text)
+- Terms of Service (in-app page with placeholder legal text)
+- Health App Connection (Apple Health placeholder UI - coming soon)
+- Consent & Disclosures (in-app page with placeholder legal text)
+- Contact Clinic (support page with clinic info and contact options)
+- Delete Account (confirmation modal requiring "DELETE" phrase)
+- App version display
+
 ## Project Structure
 
 ```
@@ -190,6 +200,14 @@ data/
 
 ## Recent Changes
 
+- **Settings Section** (Complete - Jan 2026)
+  - Profile screen: Added Settings row navigating to SettingsScreen
+  - Settings: Theme, Privacy Policy, Terms of Service, Health App Connection
+  - Settings: Consent & Disclosures, Contact Clinic, Delete Account, Sign Out
+  - Delete Account: Confirmation modal requiring user to type "DELETE"
+  - Health App: Placeholder UI with disabled toggle and "Coming soon" badge
+  - Legal pages: In-app pages with TODO markers for final legal copy
+  - App version displayed at bottom of Settings screen
 - **Activity Tracker & Appointment History** (Complete - Jan 2026)
   - Home screen: Activity tracker showing Active Days, Completed Classes, Days to Appointment
   - Profile screen: Appointment History section showing next appointment and completed visits
