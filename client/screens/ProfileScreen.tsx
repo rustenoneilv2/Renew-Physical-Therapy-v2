@@ -203,6 +203,12 @@ export default function ProfileScreen() {
           SETTINGS
         </ThemedText>
         <ProfileRow
+          icon="settings"
+          label="Settings"
+          value="Theme, privacy, support"
+          onPress={() => navigation.navigate("Settings")}
+        />
+        <ProfileRow
           icon="log-out"
           label="Sign Out"
           destructive

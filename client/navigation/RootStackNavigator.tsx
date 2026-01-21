@@ -12,6 +12,13 @@ import PlanScreen from "@/screens/PlanScreen";
 import PlanItemDetailScreen from "@/screens/PlanItemDetailScreen";
 import CreatePlaylistScreen from "@/screens/CreatePlaylistScreen";
 import SelectExerciseScreen from "@/screens/SelectExerciseScreen";
+import SettingsScreen from "@/screens/SettingsScreen";
+import ThemeSettingsScreen from "@/screens/ThemeSettingsScreen";
+import PrivacyPolicyScreen from "@/screens/PrivacyPolicyScreen";
+import TermsOfServiceScreen from "@/screens/TermsOfServiceScreen";
+import HealthAppConnectionScreen from "@/screens/HealthAppConnectionScreen";
+import ConsentDisclosuresScreen from "@/screens/ConsentDisclosuresScreen";
+import SupportContactScreen from "@/screens/SupportContactScreen";
 import { useScreenOptions } from "@/hooks/useScreenOptions";
 import { useAuth } from "@/contexts/AuthContext";
 
@@ -38,6 +45,13 @@ export type RootStackParamList = {
   PlanItemDetail: { planId: string; itemId: string };
   CreatePlaylist: { playlistName?: string; items?: PlaylistItem[] };
   SelectExercise: { playlistName?: string; currentItems?: PlaylistItem[] };
+  Settings: undefined;
+  ThemeSettings: undefined;
+  PrivacyPolicy: undefined;
+  TermsOfService: undefined;
+  HealthAppConnection: undefined;
+  ConsentDisclosures: undefined;
+  SupportContact: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -134,6 +148,55 @@ export default function RootStackNavigator() {
             component={SelectExerciseScreen}
             options={{
               headerTitle: "Add Exercise",
+            }}
+          />
+          <Stack.Screen
+            name="Settings"
+            component={SettingsScreen}
+            options={{
+              headerTitle: "Settings",
+            }}
+          />
+          <Stack.Screen
+            name="ThemeSettings"
+            component={ThemeSettingsScreen}
+            options={{
+              headerTitle: "Theme",
+            }}
+          />
+          <Stack.Screen
+            name="PrivacyPolicy"
+            component={PrivacyPolicyScreen}
+            options={{
+              headerTitle: "Privacy Policy",
+            }}
+          />
+          <Stack.Screen
+            name="TermsOfService"
+            component={TermsOfServiceScreen}
+            options={{
+              headerTitle: "Terms of Service",
+            }}
+          />
+          <Stack.Screen
+            name="HealthAppConnection"
+            component={HealthAppConnectionScreen}
+            options={{
+              headerTitle: "Health App",
+            }}
+          />
+          <Stack.Screen
+            name="ConsentDisclosures"
+            component={ConsentDisclosuresScreen}
+            options={{
+              headerTitle: "Consent & Disclosures",
+            }}
+          />
+          <Stack.Screen
+            name="SupportContact"
+            component={SupportContactScreen}
+            options={{
+              headerTitle: "Contact Clinic",
             }}
           />
         </>
