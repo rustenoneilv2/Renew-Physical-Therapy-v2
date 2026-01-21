@@ -27,13 +27,13 @@ export default function MainTabNavigator() {
     <Tab.Navigator
       initialRouteName="HomeTab"
       screenOptions={{
-        tabBarActiveTintColor: BrandColors.teal,
-        tabBarInactiveTintColor: "#8E8E93",
+        tabBarActiveTintColor: theme.tabIconSelected,
+        tabBarInactiveTintColor: theme.tabIconDefault,
         tabBarStyle: {
           position: "absolute",
-          backgroundColor: "#FFFFFF",
+          backgroundColor: theme.tabBarBackground,
           borderTopWidth: 1,
-          borderTopColor: "rgba(0, 0, 0, 0.08)",
+          borderTopColor: theme.divider,
           elevation: 0,
           height: Platform.select({ ios: 88, android: 64, web: 64 }),
           paddingBottom: Platform.select({ ios: 28, android: 8, web: 8 }),
