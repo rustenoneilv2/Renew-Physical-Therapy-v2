@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { View, StyleSheet, ScrollView, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useHeaderHeight } from "@react-navigation/elements";
@@ -7,21 +7,19 @@ import * as Haptics from "expo-haptics";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
-
-type ThemeOption = "light" | "dark" | "system";
+import type { ThemeMode } from "@/contexts/ThemeContext";
 
 export default function ThemeSettingsScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const { theme } = useTheme();
-  const [themeMode, setThemeMode] = useState<ThemeOption>("light");
+  const { theme, themeMode, setThemeMode, effectiveTheme } = useTheme();
 
-  const handleSelectTheme = (mode: ThemeOption) => {
+  const handleSelectTheme = (mode: ThemeMode) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     setThemeMode(mode);
   };
 
-  const themeOptions: { id: ThemeOption; label: string; description: string; icon: keyof typeof Feather.glyphMap }[] = [
+  const themeOptions: { id: ThemeMode; label: string; description: string; icon: keyof typeof Feather.glyphMap }[] = [
     {
       id: "light",
       label: "Light",
@@ -103,14 +101,15 @@ export default function ThemeSettingsScreen() {
         })}
       </View>
 
-      {/* Note */}
+      {/* Current Theme Info */}
       <View style={[styles.note, { backgroundColor: theme.backgroundSecondary }]}>
         <Feather name="info" size={16} color={theme.textTertiary} />
         <ThemedText
           type="small"
           style={{ color: theme.textSecondary, marginLeft: Spacing.md, flex: 1 }}
         >
-          Dark mode support is coming soon. The app currently uses the light theme.
+          Currently using {effectiveTheme} theme.
+          {themeMode === "system" && " System mode also enables dark theme automatically between 7 PM and 7 AM."}
         </ThemedText>
       </View>
     </ScrollView>

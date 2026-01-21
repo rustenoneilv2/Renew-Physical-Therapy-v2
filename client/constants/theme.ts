@@ -16,71 +16,92 @@ export const BrandColors = {
 // Light Clean Theme (user requested)
 export const Colors = {
   light: {
-    // Main backgrounds - light grey/white clean feel
     backgroundRoot: "#F5F7FA",
     backgroundDefault: "#FFFFFF",
     backgroundSecondary: "#F0F2F5",
     backgroundTertiary: "#E8EAED",
     backgroundElevated: "#FFFFFF",
     
-    // Text hierarchy
     text: "#1A1A2E",
     textSecondary: "rgba(26, 26, 46, 0.72)",
     textTertiary: "rgba(26, 26, 46, 0.56)",
     textMuted: "rgba(26, 26, 46, 0.40)",
     
-    // Accent colors
     primary: BrandColors.teal,
     primaryLight: BrandColors.tealLight,
     secondary: BrandColors.orange,
     secondaryLight: BrandColors.orangeLight,
     
-    // UI elements
     buttonText: "#FFFFFF",
     tabIconDefault: "rgba(26, 26, 46, 0.48)",
     tabIconSelected: BrandColors.teal,
     link: BrandColors.teal,
     
-    // Semantic colors
     success: BrandColors.teal,
     warning: "#FF9800",
     error: "#E53935",
     accent: BrandColors.orange,
     
-    // Card & overlay
     cardBackground: "#FFFFFF",
     cardBorder: "rgba(0, 0, 0, 0.08)",
     overlay: "rgba(0, 0, 0, 0.4)",
     gradientStart: "rgba(0, 0, 0, 0)",
     gradientEnd: "rgba(0, 0, 0, 0.65)",
+    
+    inputBackground: "#FFFFFF",
+    inputBorder: "rgba(0, 0, 0, 0.12)",
+    inputPlaceholder: "rgba(26, 26, 46, 0.40)",
+    
+    divider: "rgba(0, 0, 0, 0.08)",
+    shadow: "rgba(0, 0, 0, 0.08)",
+    
+    headerBackground: "#FFFFFF",
+    tabBarBackground: "#FFFFFF",
+    modalBackground: "#FFFFFF",
   },
   dark: {
-    backgroundRoot: "#F5F7FA",
-    backgroundDefault: "#FFFFFF",
-    backgroundSecondary: "#F0F2F5",
-    backgroundTertiary: "#E8EAED",
-    backgroundElevated: "#FFFFFF",
-    text: "#1A1A2E",
-    textSecondary: "rgba(26, 26, 46, 0.72)",
-    textTertiary: "rgba(26, 26, 46, 0.56)",
-    textMuted: "rgba(26, 26, 46, 0.40)",
-    primary: BrandColors.teal,
-    primaryLight: BrandColors.tealLight,
-    secondary: BrandColors.orange,
-    secondaryLight: BrandColors.orangeLight,
+    backgroundRoot: "#0D1117",
+    backgroundDefault: "#161B22",
+    backgroundSecondary: "#21262D",
+    backgroundTertiary: "#30363D",
+    backgroundElevated: "#1C2128",
+    
+    text: "#F0F6FC",
+    textSecondary: "rgba(240, 246, 252, 0.72)",
+    textTertiary: "rgba(240, 246, 252, 0.56)",
+    textMuted: "rgba(240, 246, 252, 0.40)",
+    
+    primary: BrandColors.tealLight,
+    primaryLight: BrandColors.teal,
+    secondary: BrandColors.orangeLight,
+    secondaryLight: BrandColors.orange,
+    
     buttonText: "#FFFFFF",
-    tabIconDefault: "rgba(26, 26, 46, 0.48)",
-    tabIconSelected: BrandColors.teal,
-    link: BrandColors.teal,
-    success: BrandColors.teal,
-    warning: "#FF9800",
-    error: "#E53935",
-    accent: BrandColors.orange,
-    cardBackground: "#FFFFFF",
-    cardBorder: "rgba(0, 0, 0, 0.08)",
-    overlay: "rgba(0, 0, 0, 0.4)",
+    tabIconDefault: "rgba(240, 246, 252, 0.48)",
+    tabIconSelected: BrandColors.tealLight,
+    link: BrandColors.tealLight,
+    
+    success: BrandColors.tealLight,
+    warning: "#FFB74D",
+    error: "#EF5350",
+    accent: BrandColors.orangeLight,
+    
+    cardBackground: "#21262D",
+    cardBorder: "rgba(240, 246, 252, 0.1)",
+    overlay: "rgba(0, 0, 0, 0.6)",
     gradientStart: "rgba(0, 0, 0, 0)",
-    gradientEnd: "rgba(0, 0, 0, 0.65)",
+    gradientEnd: "rgba(0, 0, 0, 0.8)",
+    
+    inputBackground: "#161B22",
+    inputBorder: "rgba(240, 246, 252, 0.15)",
+    inputPlaceholder: "rgba(240, 246, 252, 0.40)",
+    
+    divider: "rgba(240, 246, 252, 0.1)",
+    shadow: "rgba(0, 0, 0, 0.3)",
+    
+    headerBackground: "#161B22",
+    tabBarBackground: "#161B22",
+    modalBackground: "#21262D",
   },
 };
 
