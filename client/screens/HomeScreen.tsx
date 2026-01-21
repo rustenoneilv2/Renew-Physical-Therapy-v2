@@ -283,35 +283,42 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        {continueItems.length > 0 ? (
+        {activityStats?.nextAppointment ? (
           <View style={styles.section}>
-            <SectionHeader 
-              title="Continue Your Plan" 
-              actionText="View All"
-              onActionPress={() => navigation.navigate("Plan", { planId: todaysPlan?.id })}
-            />
-            <HorizontalRail>
-              {continueItems.map((item, index) => {
-                const exercise = item.exercise;
-                if (!exercise) return null;
-                return (
-                  <ThumbnailCard
-                    key={item.id}
-                    title={exercise.title}
-                    subtitle={getDosageText(item)}
-                    duration={exercise.duration}
-                    onPress={() =>
-                      navigation.navigate("PlanItemDetail", { 
-                        planId: item.planId, 
-                        itemId: item.id 
-                      })
-                    }
-                    size="medium"
-                    index={index}
-                  />
-                );
-              })}
-            </HorizontalRail>
+            <SectionHeader title="Next Appointment" />
+            <Pressable 
+              style={[styles.appointmentCard, { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder }]}
+              onPress={() => navigation.navigate("RequestAppointment")}
+            >
+              <View style={styles.appointmentIconContainer}>
+                <View style={[styles.appointmentIcon, { backgroundColor: BrandColors.teal + '15' }]}>
+                  <Feather name="calendar" size={24} color={BrandColors.teal} />
+                </View>
+              </View>
+              <View style={styles.appointmentInfo}>
+                <ThemedText type="body" style={{ color: theme.textSecondary, marginBottom: 4 }}>
+                  Your next visit
+                </ThemedText>
+                <ThemedText type="h3">
+                  {new Date(activityStats.nextAppointment).toLocaleDateString('en-US', {
+                    weekday: 'long',
+                    month: 'long',
+                    day: 'numeric',
+                    year: 'numeric'
+                  })}
+                </ThemedText>
+                {activityStats.daysUntilAppointment !== null ? (
+                  <ThemedText type="caption" style={{ color: theme.textMuted, marginTop: 4 }}>
+                    {activityStats.daysUntilAppointment === 0 
+                      ? "Today!" 
+                      : activityStats.daysUntilAppointment === 1 
+                        ? "Tomorrow" 
+                        : `In ${activityStats.daysUntilAppointment} days`}
+                  </ThemedText>
+                ) : null}
+              </View>
+              <Feather name="chevron-right" size={20} color={theme.textMuted} />
+            </Pressable>
           </View>
         ) : null}
 
@@ -480,6 +487,27 @@ const styles = StyleSheet.create({
   },
   section: {
     marginBottom: Spacing.sectionGap,
+  },
+  appointmentCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginHorizontal: Spacing.screenPadding,
+    padding: Spacing.lg,
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+  },
+  appointmentIconContainer: {
+    marginRight: Spacing.md,
+  },
+  appointmentIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: BorderRadius.sm,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  appointmentInfo: {
+    flex: 1,
   },
   activityTracker: {
     flexDirection: "row",
