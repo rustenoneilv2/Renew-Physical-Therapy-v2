@@ -129,7 +129,7 @@ export default function HomeScreen() {
       <Image 
         key={`bg-icon-${isDark ? 'dark' : 'light'}`}
         source={iconImage}
-        style={[styles.backgroundIcon, isDark ? { tintColor: theme.textMuted } : undefined]}
+        style={[styles.backgroundIcon, { tintColor: isDark ? theme.textMuted : undefined }]}
         resizeMode="contain"
       />
       <ScrollView
@@ -155,7 +155,7 @@ export default function HomeScreen() {
           <Image 
             key={`text-logo-${isDark ? 'dark' : 'light'}`}
             source={textLogoImage}
-            style={[styles.textLogo, isDark ? { tintColor: theme.text } : undefined]}
+            style={[styles.textLogo, { tintColor: isDark ? theme.text : undefined }]}
             resizeMode="contain"
           />
         </View>
