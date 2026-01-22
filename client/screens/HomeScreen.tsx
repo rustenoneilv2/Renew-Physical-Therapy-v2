@@ -418,7 +418,7 @@ const styles = StyleSheet.create({
   },
   backgroundIcon: {
     position: "absolute",
-    top: 40,
+    top: -20,
     right: -80,
     width: 400,
     height: 400,
