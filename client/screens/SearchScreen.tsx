@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { View, FlatList, StyleSheet, TextInput, Dimensions, ScrollView, Image } from "react-native";
+import { View, FlatList, StyleSheet, TextInput, Dimensions, Image } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useBottomTabBarHeight } from "@react-navigation/bottom-tabs";
 import { useNavigation } from "@react-navigation/native";
@@ -28,7 +28,6 @@ export default function SearchScreen() {
   const navigation = useNavigation<NavigationProp>();
 
   const [query, setQuery] = useState("");
-  const [selectedFilter, setSelectedFilter] = useState<string | null>(null);
 
   // Fetch exercises and categories from API
   const { data: exercises = [] } = useQuery<Exercise[]>({
@@ -39,27 +38,17 @@ export default function SearchScreen() {
     queryKey: ["/api/categories"],
   });
 
-  const filters = ["All", "Beginner", "Intermediate", "Advanced"];
-
   const filteredExercises = useMemo(() => {
-    let results = exercises;
-
-    if (query.trim()) {
-      const lowerQuery = query.toLowerCase();
-      results = results.filter(
-        (ex) =>
-          ex.title.toLowerCase().includes(lowerQuery) ||
-          ex.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)) ||
-          categories.find((c) => c.id === ex.categoryId)?.name.toLowerCase().includes(lowerQuery)
-      );
-    }
-
-    if (selectedFilter && selectedFilter !== "All") {
-      results = results.filter((ex) => ex.difficulty === selectedFilter);
-    }
-
-    return results;
-  }, [query, selectedFilter, exercises, categories]);
+    if (!query.trim()) return [];
+    
+    const lowerQuery = query.toLowerCase();
+    return exercises.filter(
+      (ex) =>
+        ex.title.toLowerCase().includes(lowerQuery) ||
+        ex.tags.some((tag) => tag.toLowerCase().includes(lowerQuery)) ||
+        categories.find((c) => c.id === ex.categoryId)?.name.toLowerCase().includes(lowerQuery)
+    );
+  }, [query, exercises, categories]);
 
   const popularTags = ["back pain", "mobility", "recovery", "posture", "strength", "flexibility"];
 
@@ -174,25 +163,8 @@ export default function SearchScreen() {
         </View>
       </View>
 
-      <View style={styles.filterContainer}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.filterScroll}
-        >
-          {filters.map((filter) => (
-            <Chip
-              key={filter}
-              label={filter}
-              selected={selectedFilter === filter || (filter === "All" && !selectedFilter)}
-              onPress={() => setSelectedFilter(filter === "All" ? null : filter)}
-            />
-          ))}
-        </ScrollView>
-      </View>
-
       <FlatList
-        data={query.trim() || selectedFilter ? filteredExercises : []}
+        data={filteredExercises}
         keyExtractor={(item) => item.id}
         numColumns={2}
         renderItem={renderItem}
@@ -206,7 +178,7 @@ export default function SearchScreen() {
         ListEmptyComponent={renderEmpty}
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
-          query.trim() || selectedFilter ? (
+          query.trim() ? (
             <View style={styles.resultsHeader}>
               <ThemedText type="small" style={{ color: theme.textTertiary }}>
                 {filteredExercises.length} {filteredExercises.length === 1 ? "result" : "results"}
@@ -246,14 +218,6 @@ const styles = StyleSheet.create({
   searchInput: {
     flex: 1,
     fontSize: 16,
-  },
-  filterContainer: {
-    paddingBottom: Spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(0, 0, 0, 0.06)",
-  },
-  filterScroll: {
-    paddingHorizontal: Spacing.screenPadding,
   },
   listContent: {
     paddingHorizontal: Spacing.screenPadding,
