@@ -160,11 +160,7 @@ function serveLandingPage({
   res.status(200).send(html);
 }
 
-function configureExpoAndLanding(app: express.Application) {
-  const distPath = path.resolve(process.cwd(), "dist");
-
-  log("Serving Expo web build from dist/");
-
+function setupExpoManifest(app: express.Application) {
   // Handle Expo Go manifest requests (expo-platform header)
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.path.startsWith("/api")) {
@@ -178,6 +174,12 @@ function configureExpoAndLanding(app: express.Application) {
 
     next();
   });
+}
+
+function setupStaticAndSpaFallback(app: express.Application) {
+  const distPath = path.resolve(process.cwd(), "dist");
+
+  log("Serving Expo web build from dist/");
 
   // Serve static files from dist/ (assets, _expo, favicon, etc.)
   app.use(express.static(distPath));
@@ -229,9 +231,14 @@ function setupErrorHandler(app: express.Application) {
   setupBodyParsing(app);
   setupRequestLogging(app);
 
-  configureExpoAndLanding(app);
+  // Expo Go manifest handling (before API routes)
+  setupExpoManifest(app);
 
+  // API routes must be registered before static/SPA fallback
   const server = await registerRoutes(app);
+
+  // Static files and SPA fallback (after API routes)
+  setupStaticAndSpaFallback(app);
 
   setupErrorHandler(app);
 
