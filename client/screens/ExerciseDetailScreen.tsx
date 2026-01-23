@@ -117,15 +117,20 @@ export default function ExerciseDetailScreen() {
   };
 
   const handleMarkComplete = async () => {
+    console.log("handleMarkComplete called", { exercise: !!exercise, showCompletedMessage });
     if (!exercise || showCompletedMessage) return;
 
     setIsCompleting(true);
     try {
+      console.log("Making API request...");
       await apiRequest(`/api/exercises/${exerciseId}/complete`, { method: "POST" });
+      console.log("API request successful");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setShowCompletedMessage(true);
+      console.log("showCompletedMessage set to true");
       queryClient.invalidateQueries({ queryKey: ["/api/activity-stats"] });
     } catch (error) {
+      console.log("API request failed", error);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setIsCompleting(false);
