@@ -901,6 +901,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json({ id, planItemId: itemId, planId, painScore, rpe, notes, completedAt: new Date().toISOString() });
   });
 
+  // Complete exercise standalone (not part of a plan)
+  app.post("/api/exercises/:exerciseId/complete", (req: Request, res: Response) => {
+    const { exerciseId } = req.params;
+    const userId = "user-1"; // TODO: get from auth
+
+    const id = `completion-${Date.now()}`;
+    const completedAt = new Date().toISOString();
+
+    db.prepare(`
+      INSERT INTO completions (id, plan_item_id, plan_id, patient_id, completed_at)
+      VALUES (?, ?, ?, ?, ?)
+    `).run(id, `standalone-${exerciseId}`, "standalone", userId, completedAt);
+
+    res.json({ 
+      id, 
+      exerciseId, 
+      completedAt,
+      message: "Exercise completed successfully"
+    });
+  });
+
   // Playlists
   app.post("/api/playlists", (req: Request, res: Response) => {
     const { name, exercises } = req.body;

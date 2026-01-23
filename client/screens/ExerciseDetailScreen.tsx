@@ -8,7 +8,8 @@ import { Feather } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { Video, ResizeMode, AVPlaybackStatus } from "expo-av";
 import * as Haptics from "expo-haptics";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/query-client";
 import { ThemedText } from "@/components/ThemedText";
 import { Button } from "@/components/Button";
 import { useTheme } from "@/hooks/useTheme";
@@ -37,7 +38,10 @@ export default function ExerciseDetailScreen() {
   const [reps, setReps] = useState("10");
   const [holdSeconds, setHoldSeconds] = useState("");
   const [useHold, setUseHold] = useState(false);
+  const [isCompleting, setIsCompleting] = useState(false);
+  const [showCompletedMessage, setShowCompletedMessage] = useState(false);
 
+  const queryClient = useQueryClient();
   const { exerciseId } = route.params;
 
   // Fetch exercise details from API
@@ -110,6 +114,23 @@ export default function ExerciseDetailScreen() {
       playlistName: "",
       items: [newItem],
     });
+  };
+
+  const handleMarkComplete = async () => {
+    if (!exercise) return;
+
+    setIsCompleting(true);
+    try {
+      await apiRequest(`/api/exercises/${exerciseId}/complete`, { method: "POST" });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setShowCompletedMessage(true);
+      queryClient.invalidateQueries({ queryKey: ["/api/activity-stats"] });
+      setTimeout(() => setShowCompletedMessage(false), 3000);
+    } catch (error) {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      setIsCompleting(false);
+    }
   };
 
   // Show loading state while fetching data
@@ -325,9 +346,34 @@ export default function ExerciseDetailScreen() {
           },
         ]}
       >
-        <Button onPress={handleAddToPlan} testID="button-add-to-playlist">
-          Add to Playlist
-        </Button>
+        {showCompletedMessage ? (
+          <View style={styles.completedMessage}>
+            <Feather name="check-circle" size={20} color={BrandColors.teal} />
+            <ThemedText type="body" style={{ color: BrandColors.teal, marginLeft: Spacing.sm }}>
+              Exercise completed! Great work!
+            </ThemedText>
+          </View>
+        ) : null}
+        <View style={styles.ctaButtons}>
+          <Pressable
+            style={[
+              styles.completeButton,
+              { borderColor: BrandColors.teal },
+              isCompleting && styles.buttonDisabled,
+            ]}
+            onPress={handleMarkComplete}
+            disabled={isCompleting}
+          >
+            <Feather name="check" size={18} color={BrandColors.teal} />
+            <ThemedText type="body" style={{ color: BrandColors.teal, marginLeft: Spacing.xs }}>
+              {isCompleting ? "Saving..." : "Mark as Complete"}
+            </ThemedText>
+          </Pressable>
+          <View style={{ width: Spacing.md }} />
+          <Button onPress={handleAddToPlan} testID="button-add-to-playlist" style={{ flex: 1 }}>
+            Add to Playlist
+          </Button>
+        </View>
       </View>
 
       {/* Dosage Modal */}
@@ -546,6 +592,31 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.lg,
     borderTopWidth: 1,
     borderTopColor: "rgba(255, 255, 255, 0.06)",
+  },
+  ctaButtons: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  completeButton: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: Spacing.md,
+    borderRadius: 30,
+    borderWidth: 2,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  completedMessage: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.md,
+    padding: Spacing.sm,
+    backgroundColor: "rgba(60, 174, 133, 0.1)",
+    borderRadius: BorderRadius.button,
   },
   modalOverlay: {
     flex: 1,
