@@ -127,7 +127,7 @@ export default function ExerciseDetailScreen() {
     console.log("[DEBUG] setIsCompleting(true)");
     try {
       console.log("[DEBUG] calling API...");
-      await apiRequest(`/api/exercises/${exerciseId}/complete`, { method: "POST" });
+      await apiRequest("POST", `/api/exercises/${exerciseId}/complete`);
       console.log("[DEBUG] API success!");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setShowCompletedMessage(true);
