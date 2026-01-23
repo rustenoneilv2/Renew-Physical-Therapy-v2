@@ -120,19 +120,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
     const thirtyDaysAgoStr = thirtyDaysAgo.toISOString().split('T')[0];
 
-    // Count unique days with completions in last 30 days
-    const activeDaysResult = db.prepare(`
-      SELECT COUNT(DISTINCT DATE(completed_at)) as active_days
-      FROM completions
-      WHERE patient_id = ? AND DATE(completed_at) >= ?
-    `).get(userId, thirtyDaysAgoStr) as { active_days: number };
+    // Ensure standalone_completions table exists
+    db.prepare(`
+      CREATE TABLE IF NOT EXISTS standalone_completions (
+        id TEXT PRIMARY KEY,
+        exercise_id TEXT NOT NULL,
+        patient_id TEXT NOT NULL,
+        completed_at TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `).run();
 
-    // Count total completed exercises (all time)
-    const completedClassesResult = db.prepare(`
-      SELECT COUNT(*) as total
-      FROM completions
-      WHERE patient_id = ?
+    // Count unique days with completions in last 30 days (both plan and standalone)
+    const activeDaysResult = db.prepare(`
+      SELECT COUNT(DISTINCT completion_date) as active_days FROM (
+        SELECT DATE(completed_at) as completion_date FROM completions 
+        WHERE patient_id = ? AND DATE(completed_at) >= ?
+        UNION
+        SELECT DATE(completed_at) as completion_date FROM standalone_completions 
+        WHERE patient_id = ? AND DATE(completed_at) >= ?
+      )
+    `).get(userId, thirtyDaysAgoStr, userId, thirtyDaysAgoStr) as { active_days: number };
+
+    // Count total completed exercises (all time - both plan and standalone)
+    const planCompletions = db.prepare(`
+      SELECT COUNT(*) as total FROM completions WHERE patient_id = ?
     `).get(userId) as { total: number };
+    
+    const standaloneCompletions = db.prepare(`
+      SELECT COUNT(*) as total FROM standalone_completions WHERE patient_id = ?
+    `).get(userId) as { total: number };
+    
+    const completedClassesResult = { total: planCompletions.total + standaloneCompletions.total };
 
     // Get next appointment date
     const user = db.prepare("SELECT next_appointment FROM users WHERE id = ?").get(userId) as { next_appointment: string | null };
@@ -909,17 +927,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const id = `completion-${Date.now()}`;
     const completedAt = new Date().toISOString();
 
-    db.prepare(`
-      INSERT INTO completions (id, plan_item_id, plan_id, patient_id, completed_at)
-      VALUES (?, ?, ?, ?, ?)
-    `).run(id, `standalone-${exerciseId}`, "standalone", userId, completedAt);
+    try {
+      // Use a separate table for standalone completions to avoid FK constraints
+      db.prepare(`
+        CREATE TABLE IF NOT EXISTS standalone_completions (
+          id TEXT PRIMARY KEY,
+          exercise_id TEXT NOT NULL,
+          patient_id TEXT NOT NULL,
+          completed_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )
+      `).run();
 
-    res.json({ 
-      id, 
-      exerciseId, 
-      completedAt,
-      message: "Exercise completed successfully"
-    });
+      db.prepare(`
+        INSERT INTO standalone_completions (id, exercise_id, patient_id, completed_at)
+        VALUES (?, ?, ?, ?)
+      `).run(id, exerciseId, userId, completedAt);
+
+      res.json({ 
+        id, 
+        exerciseId, 
+        completedAt,
+        message: "Exercise completed successfully"
+      });
+    } catch (error) {
+      console.error("Error completing exercise:", error);
+      res.status(500).json({ error: "Failed to complete exercise" });
+    }
   });
 
   // Playlists
