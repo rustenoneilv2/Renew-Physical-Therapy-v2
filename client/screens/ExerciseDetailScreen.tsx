@@ -117,7 +117,7 @@ export default function ExerciseDetailScreen() {
   };
 
   const handleMarkComplete = async () => {
-    if (!exercise) return;
+    if (!exercise || showCompletedMessage) return;
 
     setIsCompleting(true);
     try {
@@ -125,7 +125,6 @@ export default function ExerciseDetailScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setShowCompletedMessage(true);
       queryClient.invalidateQueries({ queryKey: ["/api/activity-stats"] });
-      setTimeout(() => setShowCompletedMessage(false), 3000);
     } catch (error) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
@@ -346,27 +345,32 @@ export default function ExerciseDetailScreen() {
           },
         ]}
       >
-        {showCompletedMessage ? (
-          <View style={styles.completedMessage}>
-            <Feather name="check-circle" size={20} color={BrandColors.teal} />
-            <ThemedText type="body" style={{ color: BrandColors.teal, marginLeft: Spacing.sm }}>
-              Exercise completed! Great work!
-            </ThemedText>
-          </View>
-        ) : null}
         <View style={styles.ctaButtons}>
           <Pressable
             style={[
               styles.completeButton,
-              { borderColor: BrandColors.teal },
+              showCompletedMessage
+                ? styles.completeButtonDone
+                : { borderColor: BrandColors.teal },
               isCompleting && styles.buttonDisabled,
             ]}
             onPress={handleMarkComplete}
-            disabled={isCompleting}
+            disabled={isCompleting || showCompletedMessage}
           >
-            <Feather name="check" size={18} color={BrandColors.teal} />
-            <ThemedText type="body" style={{ color: BrandColors.teal, marginLeft: Spacing.xs }}>
-              {isCompleting ? "Saving..." : "Mark as Complete"}
+            <Feather
+              name={showCompletedMessage ? "check-circle" : "check"}
+              size={18}
+              color={showCompletedMessage ? "#fff" : BrandColors.teal}
+            />
+            <ThemedText
+              type="body"
+              style={{
+                color: showCompletedMessage ? "#fff" : BrandColors.teal,
+                marginLeft: Spacing.xs,
+                fontWeight: showCompletedMessage ? "600" : "400",
+              }}
+            >
+              {isCompleting ? "Saving..." : showCompletedMessage ? "Completed!" : "Mark as Complete"}
             </ThemedText>
           </Pressable>
           <View style={{ width: Spacing.md }} />
@@ -606,17 +610,12 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     borderWidth: 2,
   },
+  completeButtonDone: {
+    backgroundColor: BrandColors.teal,
+    borderColor: BrandColors.teal,
+  },
   buttonDisabled: {
     opacity: 0.6,
-  },
-  completedMessage: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: Spacing.md,
-    padding: Spacing.sm,
-    backgroundColor: "rgba(60, 174, 133, 0.1)",
-    borderRadius: BorderRadius.button,
   },
   modalOverlay: {
     flex: 1,
