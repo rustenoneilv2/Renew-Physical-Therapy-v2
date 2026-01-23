@@ -19,25 +19,31 @@ type Props = {
 export default function LoginScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { theme, isDark } = useTheme();
-  const { login, verifyToken } = useAuth();
+  const { loginRequestLink, enrollRequestLink, verifyToken } = useAuth();
 
+  const [isReturningUser, setIsReturningUser] = useState(true);
   const [email, setEmail] = useState("");
   const [clinicCode, setClinicCode] = useState("");
-  const [token, setToken] = useState("");
+  const [inviteCode, setInviteCode] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [showTokenInput, setShowTokenInput] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
   const handleRequestLink = async () => {
     setIsLoading(true);
     setStatusMessage("");
     
-    const result = await login(email, clinicCode);
+    let result;
+    if (isReturningUser) {
+      result = await loginRequestLink(email);
+    } else {
+      result = await enrollRequestLink(email, clinicCode, inviteCode);
+    }
     
     if (result.success) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setStatusMessage(result.message);
-      setShowTokenInput(true);
+      setShowSuccess(true);
     } else {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       setStatusMessage(result.message);
@@ -46,25 +52,20 @@ export default function LoginScreen({ navigation }: Props) {
     setIsLoading(false);
   };
 
-  const handleVerifyToken = async () => {
+  const handleDevLogin = async () => {
     setIsLoading(true);
-    setStatusMessage("");
-    
-    const success = await verifyToken(token);
-    
+    const success = await verifyToken("demo123");
     if (success) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    } else {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setStatusMessage("Invalid or expired token");
     }
-    
     setIsLoading(false);
   };
 
   const gradientColors: [string, string, string] = isDark 
     ? ["#0D1117", "#161B22", "#0D1117"] 
     : ["#F8F9FA", "#E8ECF0", "#F0F2F5"];
+
+  const isDevMode = process.env.EXPO_PUBLIC_DEV_MODE === "true";
 
   return (
     <View style={styles.container}>
@@ -96,9 +97,48 @@ export default function LoginScreen({ navigation }: Props) {
           />
         </View>
 
-        <View style={[styles.formCard, { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder }]}>
-          {!showTokenInput ? (
-            <>
+        {!showSuccess ? (
+          <>
+            <View style={styles.toggleContainer}>
+              <Pressable
+                style={[
+                  styles.toggleButton,
+                  isReturningUser && styles.toggleButtonActive,
+                  { borderColor: theme.cardBorder },
+                ]}
+                onPress={() => setIsReturningUser(true)}
+              >
+                <ThemedText
+                  type="small"
+                  style={[
+                    styles.toggleText,
+                    { color: isReturningUser ? BrandColors.teal : theme.textSecondary },
+                  ]}
+                >
+                  Returning User
+                </ThemedText>
+              </Pressable>
+              <Pressable
+                style={[
+                  styles.toggleButton,
+                  !isReturningUser && styles.toggleButtonActive,
+                  { borderColor: theme.cardBorder },
+                ]}
+                onPress={() => setIsReturningUser(false)}
+              >
+                <ThemedText
+                  type="small"
+                  style={[
+                    styles.toggleText,
+                    { color: !isReturningUser ? BrandColors.teal : theme.textSecondary },
+                  ]}
+                >
+                  First Time
+                </ThemedText>
+              </Pressable>
+            </View>
+
+            <View style={[styles.formCard, { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder }]}>
               <View style={styles.inputRow}>
                 <Feather name="mail" size={18} color={theme.textMuted} style={styles.inputIcon} />
                 <TextInput
@@ -112,83 +152,77 @@ export default function LoginScreen({ navigation }: Props) {
                   autoComplete="email"
                 />
               </View>
-              <View style={[styles.divider, { backgroundColor: theme.divider }]} />
-              <View style={styles.inputRow}>
-                <Feather name="hash" size={18} color={theme.textMuted} style={styles.inputIcon} />
-                <TextInput
-                  style={[styles.input, { color: theme.text }]}
-                  placeholder="Clinic Code"
-                  placeholderTextColor={theme.textMuted}
-                  value={clinicCode}
-                  onChangeText={setClinicCode}
-                  autoCapitalize="characters"
-                />
-              </View>
-            </>
-          ) : (
-            <>
-              <View style={styles.tokenInfo}>
-                <ThemedText
-                  type="body"
-                  style={{ color: theme.textSecondary, textAlign: "center" }}
-                >
-                  Check your email for a login link, or enter "demo123" to continue
-                </ThemedText>
-              </View>
-              <View style={styles.inputRow}>
-                <Feather name="key" size={18} color={theme.textMuted} style={styles.inputIcon} />
-                <TextInput
-                  style={[styles.input, { color: theme.text }]}
-                  placeholder="Enter your token"
-                  placeholderTextColor={theme.textMuted}
-                  value={token}
-                  onChangeText={setToken}
-                  autoCapitalize="none"
-                  testID="input-token"
-                />
-              </View>
-            </>
-          )}
-        </View>
+              {!isReturningUser ? (
+                <>
+                  <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+                  <View style={styles.inputRow}>
+                    <Feather name="hash" size={18} color={theme.textMuted} style={styles.inputIcon} />
+                    <TextInput
+                      style={[styles.input, { color: theme.text }]}
+                      placeholder="Clinic Code"
+                      placeholderTextColor={theme.textMuted}
+                      value={clinicCode}
+                      onChangeText={setClinicCode}
+                      autoCapitalize="characters"
+                    />
+                  </View>
+                  <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+                  <View style={styles.inputRow}>
+                    <Feather name="key" size={18} color={theme.textMuted} style={styles.inputIcon} />
+                    <TextInput
+                      style={[styles.input, { color: theme.text }]}
+                      placeholder="Invite Code"
+                      placeholderTextColor={theme.textMuted}
+                      value={inviteCode}
+                      onChangeText={setInviteCode}
+                      autoCapitalize="none"
+                    />
+                  </View>
+                </>
+              ) : null}
+            </View>
 
-        <View style={styles.buttonContainer}>
-          {!showTokenInput ? (
-            <Pressable
-              style={[styles.primaryButton, isLoading && styles.buttonDisabled]}
-              onPress={handleRequestLink}
-              disabled={isLoading}
-            >
-              <ThemedText type="body" style={styles.buttonText}>
-                {isLoading ? "Sending..." : "Send Magic Link"}
-              </ThemedText>
-            </Pressable>
-          ) : (
-            <>
+            <View style={styles.buttonContainer}>
               <Pressable
                 style={[styles.primaryButton, isLoading && styles.buttonDisabled]}
-                onPress={handleVerifyToken}
+                onPress={handleRequestLink}
                 disabled={isLoading}
               >
                 <ThemedText type="body" style={styles.buttonText}>
-                  {isLoading ? "Verifying..." : "Sign In"}
+                  {isLoading 
+                    ? "Sending..." 
+                    : isReturningUser 
+                      ? "Send Sign-in Link" 
+                      : "Send Magic Link"}
                 </ThemedText>
               </Pressable>
+            </View>
+          </>
+        ) : (
+          <View style={[styles.formCard, { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder }]}>
+            <View style={styles.successContent}>
+              <View style={[styles.successIcon, { backgroundColor: "rgba(60, 174, 133, 0.15)" }]}>
+                <Feather name="mail" size={32} color={BrandColors.teal} />
+              </View>
+              <ThemedText type="h3" style={styles.successTitle}>
+                Check your email for a sign-in link.
+              </ThemedText>
               <Pressable
                 onPress={() => {
-                  setShowTokenInput(false);
+                  setShowSuccess(false);
                   setStatusMessage("");
                 }}
                 style={styles.backLink}
               >
                 <ThemedText type="body" style={{ color: BrandColors.teal }}>
-                  Request a new link
+                  Try a different email
                 </ThemedText>
               </Pressable>
-            </>
-          )}
-        </View>
+            </View>
+          </View>
+        )}
 
-        {statusMessage ? (
+        {statusMessage && !showSuccess ? (
           <View
             style={[
               styles.statusContainer,
@@ -222,9 +256,29 @@ export default function LoginScreen({ navigation }: Props) {
         <View style={styles.footer}>
           <Feather name="lock" size={16} color="#8E8E93" />
           <ThemedText type="small" style={styles.footerText}>
-            Invite-only. Enter your email and clinic code{"\n"}to receive a sign-in link.
+            {isReturningUser 
+              ? "Enter your email to receive a sign-in link."
+              : "Enter your email, clinic code, and invite code\nto receive a sign-in link."}
           </ThemedText>
         </View>
+
+        {isDevMode ? (
+          <View style={[styles.devSection, { borderColor: theme.divider }]}>
+            <ThemedText type="small" style={[styles.devLabel, { color: theme.textMuted }]}>
+              Developer Options
+            </ThemedText>
+            <Pressable
+              style={[styles.devButton, { backgroundColor: theme.backgroundSecondary }]}
+              onPress={handleDevLogin}
+              disabled={isLoading}
+            >
+              <Feather name="zap" size={16} color={theme.textSecondary} />
+              <ThemedText type="small" style={{ color: theme.textSecondary, marginLeft: Spacing.sm }}>
+                Quick Login (DEV)
+              </ThemedText>
+            </Pressable>
+          </View>
+        ) : null}
       </KeyboardAwareScrollViewCompat>
     </View>
   );
@@ -253,6 +307,26 @@ const styles = StyleSheet.create({
   textLogo: {
     width: 200,
     height: 50,
+  },
+  toggleContainer: {
+    flexDirection: "row",
+    marginBottom: Spacing.xl,
+    gap: Spacing.sm,
+  },
+  toggleButton: {
+    flex: 1,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.lg,
+    borderRadius: BorderRadius.button,
+    borderWidth: 1,
+    alignItems: "center",
+  },
+  toggleButtonActive: {
+    backgroundColor: "rgba(60, 174, 133, 0.1)",
+    borderColor: BrandColors.teal,
+  },
+  toggleText: {
+    fontWeight: "600",
   },
   formCard: {
     backgroundColor: "#FFFFFF",
@@ -283,10 +357,21 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(0, 0, 0, 0.06)",
     marginHorizontal: Spacing.lg,
   },
-  tokenInfo: {
-    paddingHorizontal: Spacing.lg,
-    paddingTop: Spacing.lg,
-    paddingBottom: Spacing.sm,
+  successContent: {
+    alignItems: "center",
+    padding: Spacing["2xl"],
+  },
+  successIcon: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.xl,
+  },
+  successTitle: {
+    textAlign: "center",
+    marginBottom: Spacing.lg,
   },
   buttonContainer: {
     marginTop: Spacing["2xl"],
@@ -312,7 +397,7 @@ const styles = StyleSheet.create({
   },
   backLink: {
     alignSelf: "center",
-    marginTop: Spacing.lg,
+    marginTop: Spacing.md,
     padding: Spacing.sm,
   },
   statusContainer: {
@@ -340,5 +425,23 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: Spacing.sm,
     lineHeight: 20,
+  },
+  devSection: {
+    marginTop: Spacing["2xl"],
+    paddingTop: Spacing.xl,
+    borderTopWidth: 1,
+    alignItems: "center",
+  },
+  devLabel: {
+    marginBottom: Spacing.md,
+    textTransform: "uppercase",
+    letterSpacing: 1,
+  },
+  devButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.xl,
+    borderRadius: BorderRadius.button,
   },
 });

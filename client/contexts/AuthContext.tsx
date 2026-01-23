@@ -15,7 +15,8 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, clinicCode: string) => Promise<{ success: boolean; message: string }>;
+  loginRequestLink: (email: string) => Promise<{ success: boolean; message: string }>;
+  enrollRequestLink: (email: string, clinicCode: string, inviteCode: string) => Promise<{ success: boolean; message: string }>;
   verifyToken: (token: string) => Promise<boolean>;
   logout: () => Promise<void>;
 }
@@ -46,25 +47,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const login = async (email: string, clinicCode: string): Promise<{ success: boolean; message: string }> => {
-    // In MVP, we simulate the magic link flow
-    // In production, this would send a request to the backend
-    if (!email || !clinicCode) {
-      return { success: false, message: "Please enter both email and clinic code" };
+  const loginRequestLink = async (email: string): Promise<{ success: boolean; message: string }> => {
+    if (!email) {
+      return { success: false, message: "Please enter your email address" };
     }
 
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
-    // For MVP demo, accept any email with clinic code "RENEW01"
+    // For MVP demo, accept any email
+    return { 
+      success: true, 
+      message: "Check your email for a sign-in link." 
+    };
+  };
+
+  const enrollRequestLink = async (email: string, clinicCode: string, inviteCode: string): Promise<{ success: boolean; message: string }> => {
+    if (!email || !clinicCode || !inviteCode) {
+      return { success: false, message: "Please enter email, clinic code, and invite code" };
+    }
+
+    // Simulate API call
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+
+    // For MVP demo, accept clinic code "RENEW01" and any invite code
     if (clinicCode.toUpperCase() === "RENEW01") {
       return { 
         success: true, 
-        message: "Check your email for a login link! (For demo: use token 'demo123')" 
+        message: "Check your email for a sign-in link." 
       };
     }
 
-    return { success: false, message: "Invalid clinic code" };
+    return { success: false, message: "Invalid clinic code or invite code" };
   };
 
   const verifyToken = async (token: string): Promise<boolean> => {
@@ -101,7 +115,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         user,
         isLoading,
         isAuthenticated: !!user,
-        login,
+        loginRequestLink,
+        enrollRequestLink,
         verifyToken,
         logout,
       }}
