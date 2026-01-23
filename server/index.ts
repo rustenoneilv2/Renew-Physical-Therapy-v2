@@ -161,38 +161,13 @@ function serveLandingPage({
 }
 
 function configureExpoAndLanding(app: express.Application) {
-  const templatePath = path.resolve(
-    process.cwd(),
-    "server",
-    "templates",
-    "landing-page.html",
-  );
-  const landingPageTemplate = fs.readFileSync(templatePath, "utf-8");
-  
-  const adminTemplatePath = path.resolve(
-    process.cwd(),
-    "server",
-    "templates",
-    "admin.html",
-  );
-  const adminPageTemplate = fs.readFileSync(adminTemplatePath, "utf-8");
-  
-  const appName = getAppName();
+  const distPath = path.resolve(process.cwd(), "dist");
 
-  log("Serving static Expo files with dynamic manifest routing");
+  log("Serving Expo web build from dist/");
 
-  // Serve admin panel
-  app.get("/admin", (_req: Request, res: Response) => {
-    res.setHeader("Content-Type", "text/html; charset=utf-8");
-    res.status(200).send(adminPageTemplate);
-  });
-
+  // Handle Expo Go manifest requests (expo-platform header)
   app.use((req: Request, res: Response, next: NextFunction) => {
     if (req.path.startsWith("/api")) {
-      return next();
-    }
-
-    if (req.path !== "/" && req.path !== "/manifest") {
       return next();
     }
 
@@ -201,22 +176,31 @@ function configureExpoAndLanding(app: express.Application) {
       return serveExpoManifest(platform, res);
     }
 
-    if (req.path === "/") {
-      return serveLandingPage({
-        req,
-        res,
-        landingPageTemplate,
-        appName,
-      });
+    next();
+  });
+
+  // Serve static files from dist/ (assets, _expo, favicon, etc.)
+  app.use(express.static(distPath));
+
+  // Serve assets from root assets folder for Expo Go
+  app.use("/assets", express.static(path.resolve(process.cwd(), "assets")));
+  
+  // Serve static-build for Expo Go
+  app.use(express.static(path.resolve(process.cwd(), "static-build")));
+
+  // SPA fallback: serve index.html for any non-API routes
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path.startsWith("/api")) {
+      return next();
+    }
+
+    const indexPath = path.join(distPath, "index.html");
+    if (fs.existsSync(indexPath)) {
+      return res.sendFile(indexPath);
     }
 
     next();
   });
-
-  app.use("/assets", express.static(path.resolve(process.cwd(), "assets")));
-  app.use(express.static(path.resolve(process.cwd(), "static-build")));
-
-  log("Expo routing: Checking expo-platform header on / and /manifest");
 }
 
 function setupErrorHandler(app: express.Application) {
