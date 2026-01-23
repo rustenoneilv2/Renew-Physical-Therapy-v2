@@ -345,7 +345,7 @@ export default function HomeScreen() {
                 {activityStats?.completedClasses ?? 0}
               </ThemedText>
               <ThemedText type="small" style={{ color: theme.textSecondary, textAlign: "center" }}>
-                Completed Classes
+                Completed Exercises
               </ThemedText>
             </View>
 
