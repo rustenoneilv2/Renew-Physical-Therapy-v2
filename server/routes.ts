@@ -921,7 +921,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Complete exercise standalone (not part of a plan)
   app.post("/api/exercises/:exerciseId/complete", (req: Request, res: Response) => {
+    console.log("[DEBUG] POST /api/exercises/:exerciseId/complete called");
     const { exerciseId } = req.params;
+    console.log("[DEBUG] exerciseId:", exerciseId);
     const userId = "user-1"; // TODO: get from auth
 
     const id = `completion-${Date.now()}`;
@@ -937,11 +939,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           completed_at TEXT DEFAULT CURRENT_TIMESTAMP
         )
       `).run();
+      console.log("[DEBUG] table ensured");
 
       db.prepare(`
         INSERT INTO standalone_completions (id, exercise_id, patient_id, completed_at)
         VALUES (?, ?, ?, ?)
       `).run(id, exerciseId, userId, completedAt);
+      console.log("[DEBUG] insert successful");
 
       res.json({ 
         id, 
@@ -950,7 +954,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         message: "Exercise completed successfully"
       });
     } catch (error) {
-      console.error("Error completing exercise:", error);
+      console.error("[DEBUG] Error completing exercise:", error);
       res.status(500).json({ error: "Failed to complete exercise" });
     }
   });
