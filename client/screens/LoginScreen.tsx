@@ -268,12 +268,12 @@ export default function LoginScreen({ navigation }: Props) {
               Developer Options
             </ThemedText>
             <Pressable
-              style={[styles.devButton, { backgroundColor: theme.backgroundSecondary }]}
+              style={styles.devButton}
               onPress={handleDevLogin}
               disabled={isLoading}
             >
-              <Feather name="zap" size={16} color={theme.textSecondary} />
-              <ThemedText type="small" style={{ color: theme.textSecondary, marginLeft: Spacing.sm }}>
+              <Feather name="zap" size={16} color="#FF9500" />
+              <ThemedText type="small" style={{ color: "#FF9500", marginLeft: Spacing.sm, fontWeight: "600" }}>
                 Quick Login (DEV)
               </ThemedText>
             </Pressable>
@@ -443,5 +443,8 @@ const styles = StyleSheet.create({
     paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.xl,
     borderRadius: BorderRadius.button,
+    borderWidth: 1,
+    borderColor: "#FF9500",
+    backgroundColor: "rgba(255, 149, 0, 0.1)",
   },
 });
