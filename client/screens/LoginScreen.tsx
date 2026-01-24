@@ -30,26 +30,45 @@ export default function LoginScreen({ navigation }: Props) {
   const [statusMessage, setStatusMessage] = useState("");
 
   const handleRequestLink = async () => {
+    console.log("LOGIN: button pressed", {
+      isReturningUser,
+      email,
+      clinicCode,
+      inviteCode,
+    });
+
     setIsLoading(true);
     setStatusMessage("");
-    
-    let result;
-    if (isReturningUser) {
-      result = await loginRequestLink(email);
-    } else {
-      result = await enrollRequestLink(email, clinicCode, inviteCode);
-    }
-    
-    if (result.success) {
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      setStatusMessage(result.message);
-      setShowSuccess(true);
-    } else {
+
+    try {
+      let result;
+      if (isReturningUser) {
+        result = await loginRequestLink(email);
+      } else {
+        result = await enrollRequestLink(email, clinicCode, inviteCode);
+      }
+
+      if (result.success) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        setStatusMessage(result.message);
+        setShowSuccess(true);
+      } else {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        setStatusMessage(result.message);
+        setShowSuccess(false);
+      }
+    } catch (error) {
+      console.error("LOGIN: request link failed", error);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setStatusMessage(result.message);
+      setStatusMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to connect. Please check your internet connection."
+      );
+      setShowSuccess(false);
+    } finally {
+      setIsLoading(false);
     }
-    
-    setIsLoading(false);
   };
 
   const handleDevLogin = async () => {
@@ -61,8 +80,8 @@ export default function LoginScreen({ navigation }: Props) {
     setIsLoading(false);
   };
 
-  const gradientColors: [string, string, string] = isDark 
-    ? ["#0D1117", "#161B22", "#0D1117"] 
+  const gradientColors: [string, string, string] = isDark
+    ? ["#0D1117", "#161B22", "#0D1117"]
     : ["#F8F9FA", "#E8ECF0", "#F0F2F5"];
 
   const isDevMode = process.env.EXPO_PUBLIC_DEV_MODE === "true";
@@ -78,9 +97,9 @@ export default function LoginScreen({ navigation }: Props) {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.content,
-          { 
-            paddingTop: insets.top + Spacing["3xl"], 
-            paddingBottom: insets.bottom + Spacing["2xl"] 
+          {
+            paddingTop: insets.top + Spacing["3xl"],
+            paddingBottom: insets.bottom + Spacing["2xl"],
           },
         ]}
       >
@@ -112,7 +131,11 @@ export default function LoginScreen({ navigation }: Props) {
                   type="small"
                   style={[
                     styles.toggleText,
-                    { color: isReturningUser ? BrandColors.teal : theme.textSecondary },
+                    {
+                      color: isReturningUser
+                        ? BrandColors.teal
+                        : theme.textSecondary,
+                    },
                   ]}
                 >
                   Returning User
@@ -130,7 +153,11 @@ export default function LoginScreen({ navigation }: Props) {
                   type="small"
                   style={[
                     styles.toggleText,
-                    { color: !isReturningUser ? BrandColors.teal : theme.textSecondary },
+                    {
+                      color: !isReturningUser
+                        ? BrandColors.teal
+                        : theme.textSecondary,
+                    },
                   ]}
                 >
                   First Time
@@ -138,9 +165,22 @@ export default function LoginScreen({ navigation }: Props) {
               </Pressable>
             </View>
 
-            <View style={[styles.formCard, { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder }]}>
+            <View
+              style={[
+                styles.formCard,
+                {
+                  backgroundColor: theme.cardBackground,
+                  borderColor: theme.cardBorder,
+                },
+              ]}
+            >
               <View style={styles.inputRow}>
-                <Feather name="mail" size={18} color={theme.textMuted} style={styles.inputIcon} />
+                <Feather
+                  name="mail"
+                  size={18}
+                  color={theme.textMuted}
+                  style={styles.inputIcon}
+                />
                 <TextInput
                   style={[styles.input, { color: theme.text }]}
                   placeholder="Email Address"
@@ -154,9 +194,16 @@ export default function LoginScreen({ navigation }: Props) {
               </View>
               {!isReturningUser ? (
                 <>
-                  <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+                  <View
+                    style={[styles.divider, { backgroundColor: theme.divider }]}
+                  />
                   <View style={styles.inputRow}>
-                    <Feather name="hash" size={18} color={theme.textMuted} style={styles.inputIcon} />
+                    <Feather
+                      name="hash"
+                      size={18}
+                      color={theme.textMuted}
+                      style={styles.inputIcon}
+                    />
                     <TextInput
                       style={[styles.input, { color: theme.text }]}
                       placeholder="Clinic Code"
@@ -166,9 +213,16 @@ export default function LoginScreen({ navigation }: Props) {
                       autoCapitalize="characters"
                     />
                   </View>
-                  <View style={[styles.divider, { backgroundColor: theme.divider }]} />
+                  <View
+                    style={[styles.divider, { backgroundColor: theme.divider }]}
+                  />
                   <View style={styles.inputRow}>
-                    <Feather name="key" size={18} color={theme.textMuted} style={styles.inputIcon} />
+                    <Feather
+                      name="key"
+                      size={18}
+                      color={theme.textMuted}
+                      style={styles.inputIcon}
+                    />
                     <TextInput
                       style={[styles.input, { color: theme.text }]}
                       placeholder="Invite Code"
@@ -184,24 +238,40 @@ export default function LoginScreen({ navigation }: Props) {
 
             <View style={styles.buttonContainer}>
               <Pressable
-                style={[styles.primaryButton, isLoading && styles.buttonDisabled]}
+                style={[
+                  styles.primaryButton,
+                  isLoading && styles.buttonDisabled,
+                ]}
                 onPress={handleRequestLink}
                 disabled={isLoading}
               >
                 <ThemedText type="body" style={styles.buttonText}>
-                  {isLoading 
-                    ? "Sending..." 
-                    : isReturningUser 
-                      ? "Send Sign-in Link" 
+                  {isLoading
+                    ? "Sending..."
+                    : isReturningUser
+                      ? "Send Sign-in Link"
                       : "Send Magic Link"}
                 </ThemedText>
               </Pressable>
             </View>
           </>
         ) : (
-          <View style={[styles.formCard, { backgroundColor: theme.cardBackground, borderColor: theme.cardBorder }]}>
+          <View
+            style={[
+              styles.formCard,
+              {
+                backgroundColor: theme.cardBackground,
+                borderColor: theme.cardBorder,
+              },
+            ]}
+          >
             <View style={styles.successContent}>
-              <View style={[styles.successIcon, { backgroundColor: "rgba(60, 174, 133, 0.15)" }]}>
+              <View
+                style={[
+                  styles.successIcon,
+                  { backgroundColor: "rgba(60, 174, 133, 0.15)" },
+                ]}
+              >
                 <Feather name="mail" size={32} color={BrandColors.teal} />
               </View>
               <ThemedText type="h3" style={styles.successTitle}>
@@ -256,7 +326,7 @@ export default function LoginScreen({ navigation }: Props) {
         <View style={styles.footer}>
           <Feather name="lock" size={16} color="#8E8E93" />
           <ThemedText type="small" style={styles.footerText}>
-            {isReturningUser 
+            {isReturningUser
               ? "Enter your email to receive a sign-in link."
               : "Enter your email, clinic code, and invite code\nto receive a sign-in link."}
           </ThemedText>
@@ -264,7 +334,10 @@ export default function LoginScreen({ navigation }: Props) {
 
         {isDevMode ? (
           <View style={[styles.devSection, { borderColor: theme.divider }]}>
-            <ThemedText type="small" style={[styles.devLabel, { color: theme.textMuted }]}>
+            <ThemedText
+              type="small"
+              style={[styles.devLabel, { color: theme.textMuted }]}
+            >
               Developer Options
             </ThemedText>
             <Pressable
@@ -273,7 +346,14 @@ export default function LoginScreen({ navigation }: Props) {
               disabled={isLoading}
             >
               <Feather name="zap" size={16} color="#FF9500" />
-              <ThemedText type="small" style={{ color: "#FF9500", marginLeft: Spacing.sm, fontWeight: "600" }}>
+              <ThemedText
+                type="small"
+                style={{
+                  color: "#FF9500",
+                  marginLeft: Spacing.sm,
+                  fontWeight: "600",
+                }}
+              >
                 Quick Login (DEV)
               </ThemedText>
             </Pressable>
