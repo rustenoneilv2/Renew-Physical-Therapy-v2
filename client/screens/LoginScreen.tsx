@@ -30,7 +30,7 @@ export default function LoginScreen({ navigation }: Props) {
   const [statusMessage, setStatusMessage] = useState("");
 
   const handleRequestLink = async () => {
-    console.log("LOGIN: button pressed", {
+    console.log("LOGIN: handleRequestLink start", {
       isReturningUser,
       email,
       clinicCode,
@@ -41,6 +41,17 @@ export default function LoginScreen({ navigation }: Props) {
     setStatusMessage("");
 
     try {
+      // DEV-only ping to verify network connectivity
+      if (process.env.EXPO_PUBLIC_DEV_MODE === "true") {
+        try {
+          console.log("LOGIN: pinging /api/health ...");
+          const r = await fetch("/api/health");
+          console.log("LOGIN: /api/health status", r.status);
+        } catch (e) {
+          console.error("LOGIN: /api/health ping failed", e);
+        }
+      }
+
       let result;
       if (isReturningUser) {
         result = await loginRequestLink(email);

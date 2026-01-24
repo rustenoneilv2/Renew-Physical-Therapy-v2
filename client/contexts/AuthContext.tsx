@@ -1,5 +1,28 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { getApiUrl } from "@/lib/query-client";
+
+async function authFetch(endpoint: string, body?: object): Promise<Response> {
+  const baseUrl = getApiUrl();
+  const url = new URL(endpoint, baseUrl);
+  
+  console.log("AUTH: about to fetch", url.toString(), body);
+  
+  try {
+    const res = await fetch(url.toString(), {
+      method: body ? "POST" : "GET",
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: "include",
+    });
+    
+    console.log("AUTH: fetch resolved", res.status, res.headers.get("content-type"));
+    return res;
+  } catch (error) {
+    console.error("AUTH: fetch threw error", error);
+    throw error;
+  }
+}
 
 interface User {
   id: string;
@@ -52,14 +75,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, message: "Please enter your email address" };
     }
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    // For MVP demo, accept any email
-    return { 
-      success: true, 
-      message: "Check your email for a sign-in link." 
-    };
+    try {
+      const res = await authFetch("/api/auth/login", { email });
+      const data = await res.json();
+      
+      if (res.ok) {
+        return { 
+          success: true, 
+          message: data.message || "Check your email for a sign-in link." 
+        };
+      } else {
+        return { 
+          success: false, 
+          message: data.message || "Login request failed" 
+        };
+      }
+    } catch (error) {
+      console.error("AUTH: loginRequestLink error", error);
+      throw error;
+    }
   };
 
   const enrollRequestLink = async (email: string, clinicCode: string, inviteCode: string): Promise<{ success: boolean; message: string }> => {
@@ -67,18 +101,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { success: false, message: "Please enter email, clinic code, and invite code" };
     }
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    // For MVP demo, accept clinic code "RENEW01" and any invite code
-    if (clinicCode.toUpperCase() === "RENEW01") {
-      return { 
-        success: true, 
-        message: "Check your email for a sign-in link." 
-      };
+    try {
+      const res = await authFetch("/api/auth/enroll", { email, clinicCode, inviteCode });
+      const data = await res.json();
+      
+      if (res.ok) {
+        return { 
+          success: true, 
+          message: data.message || "Check your email for a sign-in link." 
+        };
+      } else {
+        return { 
+          success: false, 
+          message: data.message || "Enrollment request failed" 
+        };
+      }
+    } catch (error) {
+      console.error("AUTH: enrollRequestLink error", error);
+      throw error;
     }
-
-    return { success: false, message: "Invalid clinic code or invite code" };
   };
 
   const verifyToken = async (token: string): Promise<boolean> => {

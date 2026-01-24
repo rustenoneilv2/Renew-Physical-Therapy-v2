@@ -19,6 +19,64 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Auth routes
+  app.post("/api/auth/login", (req: Request, res: Response) => {
+    const { email } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ message: "Email is required" });
+    }
+
+    const token = "demo123";
+    const link = `renewpt://auth?token=${token}`;
+
+    console.log("\n========================================");
+    console.log("MAGIC LINK LOGIN");
+    console.log(`Email: ${email}`);
+    console.log(`Token: ${token}`);
+    console.log(`Link: ${link}`);
+    console.log("========================================\n");
+
+    const expiresAt = Date.now() + 15 * 60 * 1000;
+    db.prepare(`
+      INSERT OR REPLACE INTO magic_links (token, email, clinic_code, expires_at)
+      VALUES (?, ?, ?, ?)
+    `).run(token, email, "RENEW01", expiresAt);
+
+    res.json({ success: true, message: "Check your email for a sign-in link." });
+  });
+
+  app.post("/api/auth/enroll", (req: Request, res: Response) => {
+    const { email, clinicCode, inviteCode } = req.body;
+
+    if (!email || !clinicCode || !inviteCode) {
+      return res.status(400).json({ message: "Email, clinic code, and invite code are required" });
+    }
+
+    if (clinicCode.toUpperCase() !== "RENEW01") {
+      return res.status(400).json({ message: "Invalid clinic code" });
+    }
+
+    const token = "demo123";
+    const link = `renewpt://auth?token=${token}`;
+
+    console.log("\n========================================");
+    console.log("MAGIC LINK ENROLLMENT");
+    console.log(`Email: ${email}`);
+    console.log(`Clinic Code: ${clinicCode}`);
+    console.log(`Invite Code: ${inviteCode}`);
+    console.log(`Token: ${token}`);
+    console.log(`Link: ${link}`);
+    console.log("========================================\n");
+
+    const expiresAt = Date.now() + 15 * 60 * 1000;
+    db.prepare(`
+      INSERT OR REPLACE INTO magic_links (token, email, clinic_code, expires_at)
+      VALUES (?, ?, ?, ?)
+    `).run(token, email, clinicCode, expiresAt);
+
+    res.json({ success: true, message: "Check your email for a sign-in link." });
+  });
+
   app.post("/api/auth/request-link", (req: Request, res: Response) => {
     const { email, clinicCode } = req.body;
 
