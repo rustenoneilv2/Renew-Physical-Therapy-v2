@@ -30,34 +30,29 @@ export default function LoginScreen({ navigation }: Props) {
   const [statusMessage, setStatusMessage] = useState("");
 
   const handleRequestLink = async () => {
-    console.log("LOGIN: handleRequestLink start", {
-      isReturningUser,
-      email,
-      clinicCode,
-      inviteCode,
-    });
+    console.log("LOGIN: handleRequestLink ENTER");
 
     setIsLoading(true);
     setStatusMessage("");
+    setShowSuccess(false);
 
     try {
-      // DEV-only ping to verify network connectivity
+      console.log("LOGIN: inputs", { isReturningUser, email, clinicCode, inviteCode });
+
       if (process.env.EXPO_PUBLIC_DEV_MODE === "true") {
-        try {
-          console.log("LOGIN: pinging /api/health ...");
-          const r = await fetch("/api/health");
-          console.log("LOGIN: /api/health status", r.status);
-        } catch (e) {
-          console.error("LOGIN: /api/health ping failed", e);
-        }
+        console.log("LOGIN: pinging /api/health ...");
+        const r = await fetch("/api/health");
+        console.log("LOGIN: /api/health status", r.status);
+        const t = await r.text();
+        console.log("LOGIN: /api/health body (first 80 chars)", t.slice(0, 80));
       }
 
-      let result;
-      if (isReturningUser) {
-        result = await loginRequestLink(email);
-      } else {
-        result = await enrollRequestLink(email, clinicCode, inviteCode);
-      }
+      console.log("LOGIN: calling requestLink fn ...");
+      const result = isReturningUser
+        ? await loginRequestLink(email)
+        : await enrollRequestLink(email, clinicCode, inviteCode);
+
+      console.log("LOGIN: requestLink result", result);
 
       if (result.success) {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -66,18 +61,12 @@ export default function LoginScreen({ navigation }: Props) {
       } else {
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
         setStatusMessage(result.message);
-        setShowSuccess(false);
       }
-    } catch (error) {
-      console.error("LOGIN: request link failed", error);
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      setStatusMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to connect. Please check your internet connection."
-      );
-      setShowSuccess(false);
+    } catch (e) {
+      console.error("LOGIN: handleRequestLink threw", e);
+      setStatusMessage("Unexpected error. See console logs.");
     } finally {
+      console.log("LOGIN: handleRequestLink EXIT");
       setIsLoading(false);
     }
   };
