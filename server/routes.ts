@@ -779,6 +779,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/appointment-requests", (req: Request, res: Response) => {
     const { preferredSlots, reason } = req.body;
 
+    if (!preferredSlots || !Array.isArray(preferredSlots) || preferredSlots.length === 0) {
+      return res.status(400).json({ error: "At least one preferred time slot is required" });
+    }
+
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    for (const slot of preferredSlots) {
+      if (slot.date) {
+        const slotDate = new Date(slot.date);
+        slotDate.setHours(0, 0, 0, 0);
+        if (slotDate < now) {
+          return res.status(400).json({ error: "Cannot request appointments for dates in the past" });
+        }
+      }
+    }
+
     const id = `apt-${Date.now()}`;
     db.prepare(`
       INSERT INTO appointment_requests (id, user_id, preferred_slots, reason, status)
@@ -844,17 +861,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/payments/intent", (req: Request, res: Response) => {
     const { copayId, amount } = req.body;
 
+    if (!amount || amount <= 0) {
+      return res.status(400).json({ error: "Payment amount must be greater than zero" });
+    }
+
+    const copay = db.prepare("SELECT * FROM copays WHERE id = ?").get(copayId) as any;
+    
+    if (!copay) {
+      return res.status(404).json({ error: "Copay not found" });
+    }
+
+    if (copay.status === "paid") {
+      return res.status(400).json({ error: "This charge has already been paid" });
+    }
+
+    if (amount > copay.amount) {
+      return res.status(400).json({ error: `Payment amount cannot exceed outstanding balance of $${copay.amount.toFixed(2)}` });
+    }
+
     console.log(`Creating payment intent for copay ${copayId}: $${amount}`);
 
-    db.prepare(`
-      UPDATE copays SET status = 'paid', paid_at = CURRENT_TIMESTAMP WHERE id = ?
-    `).run(copayId);
+    if (amount < copay.amount) {
+      const remainingBalance = copay.amount - amount;
+      db.prepare(`
+        UPDATE copays SET amount = ? WHERE id = ?
+      `).run(remainingBalance, copayId);
+      
+      res.json({
+        success: true,
+        clientSecret: "stub_client_secret",
+        message: `Partial payment of $${amount.toFixed(2)} processed. Remaining balance: $${remainingBalance.toFixed(2)}`,
+        remainingBalance,
+      });
+    } else {
+      db.prepare(`
+        UPDATE copays SET status = 'paid', paid_at = CURRENT_TIMESTAMP WHERE id = ?
+      `).run(copayId);
 
-    res.json({
-      success: true,
-      clientSecret: "stub_client_secret",
-      message: "Payment processed",
-    });
+      res.json({
+        success: true,
+        clientSecret: "stub_client_secret",
+        message: "Payment processed",
+      });
+    }
   });
 
   // Plans

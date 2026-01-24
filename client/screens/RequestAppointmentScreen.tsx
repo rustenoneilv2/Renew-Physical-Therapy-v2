@@ -68,7 +68,26 @@ export default function RequestAppointmentScreen() {
     setSlots(newSlots);
   };
 
+  const isDateInPast = (date: Date): boolean => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const checkDate = new Date(date);
+    checkDate.setHours(0, 0, 0, 0);
+    return checkDate < today;
+  };
+
   const handleSubmit = async () => {
+    if (slots.length === 0) {
+      Alert.alert("Required", "Please add at least one preferred time slot.");
+      return;
+    }
+
+    const pastSlots = slots.filter(slot => isDateInPast(slot.date));
+    if (pastSlots.length > 0) {
+      Alert.alert("Invalid Date", "Please select dates in the future for all time slots.");
+      return;
+    }
+
     if (!reason.trim()) {
       Alert.alert("Required", "Please provide a reason for your appointment.");
       return;

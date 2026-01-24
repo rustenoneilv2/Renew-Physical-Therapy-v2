@@ -63,6 +63,22 @@ export default function PaymentsScreen() {
   const totalBalance = pendingItems.reduce((sum, item) => sum + item.amount, 0);
 
   const handlePay = (itemId: string, amount: number) => {
+    if (amount <= 0) {
+      Alert.alert("Invalid Amount", "Payment amount must be greater than zero.");
+      return;
+    }
+
+    const item = pendingItems.find(i => i.id === itemId);
+    if (!item) {
+      Alert.alert("Error", "Could not find the charge to pay.");
+      return;
+    }
+
+    if (amount > item.amount) {
+      Alert.alert("Invalid Amount", `Payment amount cannot exceed the charge of $${item.amount.toFixed(2)}.`);
+      return;
+    }
+
     Alert.alert(
       "Pay Balance",
       `Pay $${amount.toFixed(2)} for this charge?`,
@@ -91,6 +107,11 @@ export default function PaymentsScreen() {
   const handlePayAll = () => {
     if (pendingItems.length === 0) return;
     
+    if (totalBalance <= 0) {
+      Alert.alert("No Balance", "There is no outstanding balance to pay.");
+      return;
+    }
+
     Alert.alert(
       "Pay Full Balance",
       `Pay $${totalBalance.toFixed(2)} to clear your account balance?`,
