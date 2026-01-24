@@ -12,6 +12,8 @@ import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, BrandColors } from "@/constants/theme";
 import type { RootStackParamList } from "@/navigation/RootStackNavigator";
 
+import { getApiUrl } from "@/lib/query-client";
+
 type Props = {
   navigation: NativeStackNavigationProp<RootStackParamList, "Login">;
 };
@@ -29,28 +31,51 @@ export default function LoginScreen({ navigation }: Props) {
   const [showSuccess, setShowSuccess] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
 
+  const isValidEmail = (emailStr: string): boolean => {
+    const trimmed = emailStr.trim().toLowerCase();
+    return trimmed.includes("@") && trimmed.includes(".");
+  };
+
   const handleRequestLink = async () => {
     console.log("LOGIN: handleRequestLink ENTER");
 
-    setIsLoading(true);
-    setStatusMessage("");
-    setShowSuccess(false);
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!isValidEmail(normalizedEmail)) {
+      setStatusMessage("Please enter a valid email address.");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      return;
+    }
 
     try {
-      console.log("LOGIN: inputs", { isReturningUser, email, clinicCode, inviteCode });
+      setIsLoading(true);
+      setStatusMessage("");
 
-      if (process.env.EXPO_PUBLIC_DEV_MODE === "true") {
-        console.log("LOGIN: pinging /api/health ...");
-        const r = await fetch("/api/health");
-        console.log("LOGIN: /api/health status", r.status);
-        const t = await r.text();
-        console.log("LOGIN: /api/health body (first 80 chars)", t.slice(0, 80));
-      }
+      console.log("LOGIN: inputs", {
+        isReturningUser,
+        email: normalizedEmail,
+        clinicCode,
+        inviteCode,
+      });
 
+      const baseUrl = getApiUrl();
+      console.log("LOGIN: API baseUrl", baseUrl);
+
+      console.log("LOGIN: pinging /api/health ...");
+      const healthRes = await fetch(
+        new URL("/api/health", baseUrl).toString()
+      );
+
+      console.log("LOGIN: /api/health status", healthRes.status);
+      const healthText = await healthRes.text();
+      console.log(
+        "LOGIN: /api/health body (first 80 chars)",
+        healthText.slice(0, 80)
+      );
       console.log("LOGIN: calling requestLink fn ...");
       const result = isReturningUser
-        ? await loginRequestLink(email)
-        : await enrollRequestLink(email, clinicCode, inviteCode);
+        ? await loginRequestLink(normalizedEmail)
+        : await enrollRequestLink(normalizedEmail, clinicCode, inviteCode);
 
       console.log("LOGIN: requestLink result", result);
 

@@ -5,20 +5,30 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
  * @returns {string} The API base URL
  */
 export function getApiUrl(): string {
-  // For web: use same origin to guarantee API calls target the same host
+  // Web: the UI loads on one origin, but the API is on :5000 in Replit.
   if (typeof window !== "undefined" && window.location?.origin) {
-    const url = window.location.origin;
-    console.log("API Base URL:", url);
-    return url;
+    const origin = window.location.origin;
+
+    // If you're already on :5000, keep it.
+    if (origin.includes(":5000")) {
+      console.log("API Base URL:", origin);
+      return origin;
+    }
+
+    // Otherwise, force API to :5000 (Replit setup)
+    const apiOrigin = `${origin}:5000`;
+    console.log("API Base URL:", apiOrigin);
+    return apiOrigin;
   }
 
-  // For native: require EXPO_PUBLIC_DOMAIN
+  // Native: require EXPO_PUBLIC_DOMAIN and default to :5000 unless a port is provided
   const host = process.env.EXPO_PUBLIC_DOMAIN;
   if (!host) {
     throw new Error("EXPO_PUBLIC_DOMAIN is not set");
   }
 
-  const url = `https://${host}`;
+  const hasPort = host.includes(":");
+  const url = `https://${hasPort ? host : `${host}:5000`}`;
   console.log("API Base URL:", url);
   return url;
 }
